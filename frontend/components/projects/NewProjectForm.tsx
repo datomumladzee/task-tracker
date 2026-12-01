@@ -44,7 +44,7 @@ export function NewProjectForm({ onCreated, onCancel }: Props) {
         if (e.key === "Escape" && !busy) onCancel();
       }}
       aria-labelledby="new-project-title"
-      className="space-y-5 rounded-xl border border-line bg-card p-5 shadow-sm"
+      className="space-y-5 rounded-lg border border-line bg-card p-5 shadow-sm"
     >
       <h2 id="new-project-title" className="font-brand text-lg font-semibold text-ink">New project</h2>
       <div className="grid gap-5 md:grid-cols-2">

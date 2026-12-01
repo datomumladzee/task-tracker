@@ -288,7 +288,7 @@ export function Select({
           iconOnly
             ? // 28px square, a soft grey square on hover and while open. Its
               // focus ring is the global navy one.
-              `inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-ink/5 aria-expanded:bg-ink/5 disabled:cursor-not-allowed disabled:opacity-60 ${look ?? ""} ${disabled ? "" : "cursor-pointer"}`
+              `inline-flex h-7 w-7 items-center justify-center rounded-lg transition-colors hover:bg-ink/5 aria-expanded:bg-ink/5 disabled:cursor-not-allowed disabled:opacity-60 ${look ?? ""} ${disabled ? "" : "cursor-pointer"}`
             : `inline-flex items-center text-left font-medium disabled:cursor-not-allowed ${sizes[size]} ${look ?? defaultLook} ${
                 fullWidth ? "w-full" : ""
               } ${disabled ? "" : "cursor-pointer"}`
@@ -316,7 +316,7 @@ export function Select({
             aria-label={ariaLabel}
             tabIndex={-1}
             style={{ position: "fixed", ...position }}
-            className="z-50 max-w-[min(28rem,calc(100vw-16px))] overflow-y-auto rounded-xl border border-line bg-card p-1 text-sm shadow-lg"
+            className="z-50 max-w-[min(28rem,calc(100vw-16px))] overflow-y-auto rounded-lg border border-line bg-card p-1 text-sm shadow-lg"
           >
             {options.map((o, i) => {
               const isSelected = i === selectedIndex;

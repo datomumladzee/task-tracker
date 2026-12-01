@@ -105,7 +105,7 @@ export function TwoFactorSetup({ enabled, onVerified }: Props) {
               }}
             >
               <div className="flex flex-wrap items-start gap-6">
-                <div className="rounded-xl border border-line bg-card p-3 shadow-sm">
+                <div className="rounded-lg border border-line bg-card p-3 shadow-sm">
                   <QRCodeSVG value={setup.provisioning_uri} size={180} />
                 </div>
                 <ol className="min-w-0 flex-1 space-y-3 text-sm text-ink">

@@ -5,6 +5,7 @@
 
 import Link from "next/link";
 import { LetterTile } from "../projects/LetterTile";
+import { card } from "../ui/card";
 import { StatusBadge } from "../status/Status";
 import { dueLabel, type MyTask } from "@/lib/projectStats";
 
@@ -14,7 +15,7 @@ export function MyTaskRow({ item, today, overdue }: { item: MyTask; today: strin
   return (
     <Link
       href={`/projects/${project.id}`}
-      className="flex flex-col gap-2 rounded-xl border border-line bg-card px-4 py-3 shadow-sm transition-colors hover:border-navy sm:flex-row sm:items-center sm:gap-4"
+      className={`${card} flex flex-col gap-2 px-4 py-3 transition-colors hover:border-navy sm:flex-row sm:items-center sm:gap-4`}
     >
       <div className="min-w-0 flex-1 space-y-1">
         <p className={`truncate font-medium ${task.status === "done" ? "text-muted line-through" : "text-ink"}`}>{task.title}</p>

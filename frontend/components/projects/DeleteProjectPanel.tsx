@@ -60,7 +60,7 @@ export function DeleteProjectPanel({ project, taskCount, memberCount, onCancel }
         if (e.key === "Escape" && !busy) onCancel();
       }}
       aria-labelledby="delete-project-title"
-      className="space-y-4 rounded-xl border border-danger/30 bg-danger-bg p-5"
+      className="space-y-4 rounded-lg border border-danger/30 bg-danger-bg p-5"
     >
       <h2 id="delete-project-title" className="font-brand text-lg font-semibold text-danger">Delete this project</h2>
       <p className="text-sm text-ink">
@@ -86,7 +86,7 @@ export function DeleteProjectPanel({ project, taskCount, memberCount, onCancel }
         <button
           type="submit"
           disabled={!confirmed || busy}
-          className="rounded border border-transparent bg-danger px-4 py-2.5 text-base font-medium text-white hover:bg-danger/90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-lg border border-transparent bg-danger px-4 py-2.5 text-base font-medium text-white hover:bg-danger/90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {busy ? "Deleting..." : "Delete project"}
         </button>

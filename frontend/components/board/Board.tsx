@@ -23,7 +23,7 @@ export function Board({ tasks, canMove, onMoved, onOpen }: Props) {
           // A lane tinted in the status's light colour, no border: the
           // column's colour says the status from a distance, the icon on
           // each card says it up close.
-          <section key={column.value} className={`space-y-2 rounded-xl p-2.5 ${s.bg}`}>
+          <section key={column.value} className={`space-y-2 rounded-lg p-2.5 ${s.bg}`}>
             <h2 className={`flex items-center gap-2 px-1 pt-0.5 pb-1 font-brand text-[15px] font-semibold ${s.text}`}>
               <StatusIcon status={column.value} className={`h-4 w-4 ${s.icon}`} />
               {column.label}

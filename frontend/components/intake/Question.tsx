@@ -11,7 +11,7 @@ type Props = {
 
 export function Question({ question, candidates, onPick }: Props) {
   return (
-    <div className="space-y-2 rounded bg-warn-bg p-2">
+    <div className="space-y-2 rounded-lg bg-warn-bg p-2">
       {question && <p className="text-sm text-warn">{question}</p>}
       {candidates.length > 0 && (
         <div className="flex flex-wrap gap-2">
@@ -20,7 +20,7 @@ export function Question({ question, candidates, onPick }: Props) {
               key={c.id}
               type="button"
               onClick={() => onPick(c.id)}
-              className="rounded border border-warn/40 bg-card px-2 py-1 text-sm hover:bg-warn-bg"
+              className="rounded-lg border border-warn/40 bg-card px-2 py-1 text-sm hover:bg-warn-bg"
             >
               {c.label}
             </button>

@@ -102,7 +102,7 @@ function NavLinks({ collapsed, onNavigate, view }: NavProps & { view: string | n
           // aria-hidden, since the link already has the name.
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-full z-50 ml-3 -translate-y-1/2 rounded-md bg-ink px-2 py-1 text-xs font-medium whitespace-nowrap text-white opacity-0 shadow-lg group-hover:opacity-100 group-has-[:focus-visible]:opacity-100"
+            className="pointer-events-none absolute top-1/2 left-full z-50 ml-3 -translate-y-1/2 rounded-lg bg-ink px-2 py-1 text-xs font-medium whitespace-nowrap text-white opacity-0 shadow-lg group-hover:opacity-100 group-has-[:focus-visible]:opacity-100"
           >
             {label}
           </span>
@@ -161,7 +161,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
       aria-expanded={!collapsed}
       aria-controls="desktop-sidebar"
-      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-white/80 hover:bg-white/10 hover:text-white"
+      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white/80 hover:bg-white/10 hover:text-white"
     >
       <Chevron left={!collapsed} />
     </button>
@@ -181,14 +181,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       >
         {collapsed ? (
           <div className="flex flex-col items-center gap-3">
-            <Link href="/projects" aria-label="Task Tracker, projects" className="rounded-md">
+            <Link href="/projects" aria-label="Task Tracker, projects" className="rounded-lg">
               <Logo markOnly size="lg" />
             </Link>
             {toggle}
           </div>
         ) : (
           <div className="flex items-center justify-between gap-2">
-            <Link href="/projects" className="min-w-0 rounded-md px-1 py-1">
+            <Link href="/projects" className="min-w-0 rounded-lg px-1 py-1">
               <Logo size="lg" />
             </Link>
             {toggle}
@@ -215,14 +215,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         } motion-safe:transition-transform`}
       >
         <div className="flex items-center justify-between gap-2">
-          <Link href="/projects" onClick={() => setOpen(false)} className="rounded-md px-1 py-1">
+          <Link href="/projects" onClick={() => setOpen(false)} className="rounded-lg px-1 py-1">
             <Logo size="lg" />
           </Link>
           <button
             type="button"
             onClick={closeDrawer}
             aria-label="Close menu"
-            className="flex h-9 w-9 items-center justify-center rounded-md hover:bg-white/10"
+            className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/10"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
@@ -245,13 +245,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             aria-expanded={open}
             aria-controls="mobile-sidebar"
             aria-label="Open menu"
-            className="flex h-9 w-9 items-center justify-center rounded-md hover:bg-white/10 md:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/10 md:hidden"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M4 7h16M4 12h16M4 17h16" />
             </svg>
           </button>
-          <Link href="/projects" className="rounded-md md:hidden">
+          <Link href="/projects" className="rounded-lg md:hidden">
             <Logo />
           </Link>
           <div className="ml-auto">

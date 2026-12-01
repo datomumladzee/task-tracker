@@ -25,7 +25,7 @@ export function Overview({ stats, settled }: Props) {
   // Labels stay muted, so the number carries the colour. Each tint is mixed
   // with the white card colour, not made see-through, so it does not pick up
   // the grey page behind it and look dimmer than the plain white card.
-  const tile = "rounded-xl border px-4 py-3 shadow-sm";
+  const tile = "rounded-lg border px-4 py-3 shadow-sm";
   const tints = {
     open: "border-status-in-progress/15 bg-[color-mix(in_srgb,var(--color-status-in-progress-bg)_70%,var(--color-card))]",
     overdue: overdue > 0 ? "border-danger/15 bg-[color-mix(in_srgb,var(--color-danger-bg)_55%,var(--color-card))]" : "border-line bg-card",
@@ -35,7 +35,7 @@ export function Overview({ stats, settled }: Props) {
     settled ? (
       <p className={`font-brand text-2xl font-semibold sm:text-3xl ${colour}`}>{value}</p>
     ) : (
-      <div className="my-1.5 h-6 w-10 rounded bg-line motion-safe:animate-pulse sm:h-7" aria-hidden="true" />
+      <div className="my-1.5 h-6 w-10 rounded-lg bg-line motion-safe:animate-pulse sm:h-7" aria-hidden="true" />
     );
 
   return (

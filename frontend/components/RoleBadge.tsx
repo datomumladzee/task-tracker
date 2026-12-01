@@ -10,5 +10,5 @@ const look: Record<ProjectRole, string> = {
 };
 
 export function RoleBadge({ role }: { role: ProjectRole }) {
-  return <span className={`rounded border px-2 py-0.5 text-xs ${look[role]}`}>{role}</span>;
+  return <span className={`rounded-full border px-2 py-0.5 text-xs ${look[role]}`}>{role}</span>;
 }

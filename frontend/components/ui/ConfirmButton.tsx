@@ -57,12 +57,12 @@ export function ConfirmButton({ label, question, yes, onConfirm, disabled, disab
   }
 
   return (
-    <div className="space-y-2 rounded border border-danger/30 bg-danger-bg p-3 text-sm">
+    <div className="space-y-2 rounded-lg border border-danger/30 bg-danger-bg p-3 text-sm">
       <p className="text-danger">{question}</p>
       <div className="flex gap-2">
         {/* Solid red only here, on the second click, where it means "this
             really happens now". */}
-        <button type="button" onClick={go} disabled={busy} className="rounded bg-danger px-3 py-1.5 font-medium text-white hover:bg-danger/90 disabled:opacity-50">
+        <button type="button" onClick={go} disabled={busy} className="rounded-lg bg-danger px-3 py-1.5 font-medium text-white hover:bg-danger/90 disabled:opacity-50">
           {busy ? "Working..." : yes}
         </button>
         <Button variant="quiet" onClick={() => setAsking(false)} disabled={busy}>Cancel</Button>

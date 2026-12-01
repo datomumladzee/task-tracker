@@ -17,6 +17,7 @@ import { ProjectCard } from "@/components/projects/ProjectCard";
 import { RoleFilter, type RoleFilterValue } from "@/components/projects/RoleFilter";
 import { Button } from "@/components/ui/Button";
 import { ErrorText } from "@/components/ui/ErrorText";
+import { card } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
 import { summarize, todayIso, type ProjectStats } from "@/lib/projectStats";
 import { useProjectsWithTasks } from "@/lib/useProjectsWithTasks";
@@ -62,7 +63,7 @@ export default function ProjectsPage() {
             line; ml-auto pushes the button to the right edge, which is the
             stat cards' right edge too. On phones it wraps below, full width. */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
-          <h1 className="font-brand text-3xl font-semibold text-ink">Projects</h1>
+          <h1 className="font-brand text-2xl font-semibold text-ink">Projects</h1>
           {projects && projects.length > 0 && (
             <>
               <span className="rounded-full border border-line bg-card px-3 py-1 text-sm font-medium text-ink">
@@ -116,13 +117,13 @@ export default function ProjectsPage() {
         // Two card-shaped placeholders while the list loads.
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2" aria-hidden="true">
           {[0, 1].map((i) => (
-            <div key={i} className="h-40 rounded-xl border border-line bg-card motion-safe:animate-pulse" />
+            <div key={i} className={`${card} h-40 motion-safe:animate-pulse`} />
           ))}
         </div>
       )}
 
       {projects?.length === 0 && !formOpen && (
-        <div className="space-y-4 rounded-xl border border-dashed border-line bg-card px-6 py-10 text-center">
+        <div className="space-y-4 rounded-lg border border-dashed border-line bg-card px-6 py-10 text-center">
           <h2 className="font-brand text-lg font-semibold text-ink">No projects yet</h2>
           <p className="mx-auto max-w-md text-sm text-muted">
             A project holds a board of tasks. Create one, then describe your first task in a sentence and the AI

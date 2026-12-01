@@ -6,10 +6,11 @@
 
 import { TwoFactorSetup } from "@/components/TwoFactorSetup";
 import { Button } from "@/components/ui/Button";
+import { card } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
 import type { User } from "@/lib/types";
 
-const card = "rounded-xl border border-line bg-card p-5 shadow-sm sm:p-6";
+const panel = `${card} p-5 sm:p-6`;
 
 export default function SettingsPage() {
   const { user, updateUser, signOut } = useAuth();
@@ -25,7 +26,7 @@ export default function SettingsPage() {
 
       <Account user={user} onSignOut={signOut} />
 
-      <section aria-labelledby="two-factor-title" className={`${card} space-y-5`}>
+      <section aria-labelledby="two-factor-title" className={`${panel} space-y-5`}>
         <div className="flex items-start gap-3">
           <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-navy/5 text-navy">
             <ShieldIcon />
@@ -53,7 +54,7 @@ function Account({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   const initial = (user.full_name.trim() || user.email).charAt(0).toUpperCase();
   const since = new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric" }).format(new Date(user.created_at));
   return (
-    <section aria-labelledby="account-title" className={card}>
+    <section aria-labelledby="account-title" className={panel}>
       <h2 id="account-title" className="sr-only">Account</h2>
       {/* Side by side from 640px; on a phone the button goes under the name. */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">

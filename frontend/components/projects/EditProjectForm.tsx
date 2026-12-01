@@ -56,7 +56,7 @@ export function EditProjectForm({ project, onSaved, onCancel }: Props) {
         if (e.key === "Escape" && !busy) onCancel();
       }}
       aria-labelledby="edit-project-title"
-      className="space-y-5 rounded-xl border border-line bg-card p-5 shadow-sm"
+      className="space-y-5 rounded-lg border border-line bg-card p-5 shadow-sm"
     >
       <h2 id="edit-project-title" className="font-brand text-lg font-semibold text-ink">Edit project</h2>
       <div className="grid gap-5 md:grid-cols-2">

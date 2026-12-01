@@ -8,6 +8,7 @@ import { Select } from "../ui/Select";
 import { useState } from "react";
 import { RoleBadge } from "../RoleBadge";
 import { ConfirmButton } from "../ui/ConfirmButton";
+import { card } from "../ui/card";
 import { changeMemberRole, removeMember } from "@/lib/endpoints";
 import { errorMessage } from "@/lib/errors";
 import { LAST_ADMIN_REASON } from "@/lib/members";
@@ -40,7 +41,7 @@ export function MemberRow({ projectId, member, isMe, isAdmin, lastAdmin, onChang
   }
 
   return (
-    <li className="space-y-2 rounded-lg border border-line bg-card p-3">
+    <li className={`${card} space-y-2 p-4`}>
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="font-medium">{member.user.full_name}{isMe && <span className="ml-1 text-sm font-normal text-muted">(you)</span>}</p>

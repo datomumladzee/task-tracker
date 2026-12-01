@@ -8,6 +8,7 @@
 import Link from "next/link";
 import { RoleBadge } from "../RoleBadge";
 import { LetterTile } from "./LetterTile";
+import { card } from "../ui/card";
 import { dueLabel, timeAgo, todayIso, type ProjectStats } from "@/lib/projectStats";
 import { STATUSES, type Project } from "@/lib/types";
 
@@ -22,10 +23,7 @@ export function ProjectCard({ project, stats, currentUserId }: Props) {
   return (
     <Link
       href={`/projects/${project.id}`}
-      // Hover: navy border, a deeper shadow and, for people who allow
-      // motion, a 2px lift. Tailwind v4 lifts with the CSS translate
-      // property, not transform, so that is what the transition names.
-      className="relative flex h-full flex-col gap-4 rounded-xl border border-line bg-card p-5 shadow-sm transition-[translate,box-shadow,border-color] duration-150 hover:border-navy hover:shadow-md motion-safe:hover:-translate-y-0.5"
+      className={`${card} relative flex h-full flex-col gap-4 p-5 transition-colors duration-150 hover:border-navy`}
     >
       <div className="flex items-start gap-3">
         <LetterTile id={project.id} name={project.name} />
@@ -67,7 +65,7 @@ function TaskLine({ stats }: { stats: ProjectStats | "error" | undefined }) {
     return (
       <div className="space-y-2" aria-hidden="true">
         <div className="h-1.5 rounded-full bg-line motion-safe:animate-pulse" />
-        <div className="h-3 w-32 rounded bg-line motion-safe:animate-pulse" />
+        <div className="h-3 w-32 rounded-lg bg-line motion-safe:animate-pulse" />
       </div>
     );
   }

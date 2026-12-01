@@ -69,7 +69,7 @@ export function TwoFactorDisable({ onDisabled }: { onDisabled: (user: User) => v
         if (e.key === "Escape" && !busy) close();
       }}
       aria-labelledby="turn-off-2fa-title"
-      className="max-w-md space-y-4 rounded-xl border border-danger/30 bg-danger-bg p-5"
+      className="max-w-md space-y-4 rounded-lg border border-danger/30 bg-danger-bg p-5"
     >
       <div className="space-y-1">
         <h3 id="turn-off-2fa-title" className="font-semibold text-danger">Turn off two-factor authentication</h3>
@@ -104,7 +104,7 @@ export function TwoFactorDisable({ onDisabled }: { onDisabled: (user: User) => v
         <button
           type="submit"
           disabled={busy || !password || code.length !== 6}
-          className="rounded border border-transparent bg-danger px-3 py-1.5 text-sm font-medium text-white hover:bg-danger/90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-lg border border-transparent bg-danger px-3 py-1.5 text-sm font-medium text-white hover:bg-danger/90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {busy ? "Turning off..." : "Turn off"}
         </button>

@@ -48,7 +48,7 @@ export function Breadcrumb({ trail, current, badge }: Props) {
             <Link
               href={href}
               title={label}
-              className={`block max-w-[16rem] truncate rounded-md px-2 py-1 text-sm font-medium text-muted transition-colors hover:bg-line/60 hover:text-navy ${i === 0 ? "-ml-2" : ""}`}
+              className={`block max-w-[16rem] truncate rounded-lg px-2 py-1 text-sm font-medium text-muted transition-colors hover:bg-line/60 hover:text-navy ${i === 0 ? "-ml-2" : ""}`}
             >
               {label}
             </Link>
@@ -56,7 +56,7 @@ export function Breadcrumb({ trail, current, badge }: Props) {
           </span>
         ))}
       </nav>
-      <h1 title={current} className={`ml-1 truncate font-brand text-xl font-semibold text-ink ${trailShrinks ? "shrink-0" : "min-w-0"}`}>
+      <h1 title={current} className={`ml-1 truncate font-brand text-2xl font-semibold text-ink ${trailShrinks ? "shrink-0" : "min-w-0"}`}>
         {current}
       </h1>
       {badge && <span className="ml-2 flex shrink-0 items-center">{badge}</span>}

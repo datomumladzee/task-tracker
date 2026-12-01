@@ -11,6 +11,7 @@ import { AddMemberForm } from "@/components/members/AddMemberForm";
 import { MemberRow } from "@/components/members/MemberRow";
 import { RoleBadge } from "@/components/RoleBadge";
 import { ErrorText } from "@/components/ui/ErrorText";
+import { card } from "@/components/ui/card";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { listMembers, listProjects } from "@/lib/endpoints";
@@ -51,7 +52,7 @@ export default function MembersPage() {
       </div>
     );
   }
-  if (!project || !members || !user) return <p className="text-sm text-muted">Loading members...</p>;
+  if (!project || !members || !user) return <MembersSkeleton />;
 
   const isAdmin = can.manageMembers(project.role);
 
@@ -89,6 +90,20 @@ export default function MembersPage() {
           ))}
         </ul>
         {isAdmin && <AddMemberForm projectId={projectId} onAdded={(m) => setMembers((list) => [...(list ?? []), m])} />}
+      </div>
+    </div>
+  );
+}
+
+// The page's shape while it loads: a title bar and three member rows.
+function MembersSkeleton() {
+  return (
+    <div className="space-y-6" aria-hidden="true">
+      <div className="h-8 w-72 rounded-lg bg-line motion-safe:animate-pulse" />
+      <div className="space-y-2">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className={`${card} h-[74px] motion-safe:animate-pulse`} />
+        ))}
       </div>
     </div>
   );

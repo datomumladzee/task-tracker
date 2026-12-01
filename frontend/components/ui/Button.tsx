@@ -54,7 +54,7 @@ const disabledLooks = {
 export function Button({ variant = "primary", size = "md", tone = "light", className = "", ...props }: Props) {
   return (
     <button
-      className={`rounded disabled:cursor-not-allowed ${disabledLooks[tone]} ${sizes[size]} ${looks[variant]} ${className}`}
+      className={`rounded-lg disabled:cursor-not-allowed ${disabledLooks[tone]} ${sizes[size]} ${looks[variant]} ${className}`}
       {...props}
     />
   );

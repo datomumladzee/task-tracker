@@ -72,7 +72,7 @@ export function Comments({ task, role, currentUserId }: Props) {
       {comments?.length === 0 && <p className="text-sm text-muted">No comments yet.</p>}
       <ul className="space-y-2">
         {comments?.map((c) => (
-          <li key={c.id} className="rounded border border-line bg-page p-2 text-sm">
+          <li key={c.id} className="rounded-lg border border-line bg-page p-2 text-sm">
             <div className="mb-1 flex items-center justify-between text-xs text-muted">
               {/* author is null after that account was deleted. */}
               <span>{c.author?.full_name ?? "Deleted user"} · {new Date(c.created_at).toLocaleString()}</span>

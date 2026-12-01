@@ -12,7 +12,7 @@ const looks = {
 export function ErrorText({ message, tone = "light" }: { message: string | null; tone?: "light" | "dark" }) {
   if (!message) return null;
   return (
-    <p role="alert" className={`rounded px-2 py-1.5 text-sm ${looks[tone]}`}>
+    <p role="alert" className={`rounded-lg px-2 py-1.5 text-sm ${looks[tone]}`}>
       {message}
     </p>
   );

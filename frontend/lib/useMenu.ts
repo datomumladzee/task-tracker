@@ -101,4 +101,4 @@ export const menuItemClass = `${menuItemBase} text-ink hover:bg-page focus-visib
 // Red for a destructive item, with a red focus fill (white on it is 6.5:1).
 export const dangerMenuItemClass = `${menuItemBase} text-danger hover:bg-danger-bg focus-visible:bg-danger`;
 
-export const menuCardClass = "absolute top-full right-0 z-30 mt-2 overflow-hidden rounded-xl border border-line bg-card py-1 shadow-lg";
+export const menuCardClass = "absolute top-full right-0 z-30 mt-2 overflow-hidden rounded-lg border border-line bg-card py-1 shadow-lg";

@@ -36,7 +36,7 @@ export function ProjectActionsMenu({ onEdit, onDelete }: Props) {
         onKeyDown={onButtonKeyDown}
         id={PROJECT_ACTIONS_BUTTON_ID}
         aria-label="Project actions"
-        className="flex h-9 w-9 items-center justify-center rounded border border-line bg-card text-ink hover:border-navy"
+        className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-card text-ink hover:border-navy"
       >
         <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true">
           <circle cx="3" cy="8" r="1.5" />

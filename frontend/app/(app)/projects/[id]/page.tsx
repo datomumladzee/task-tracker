@@ -18,11 +18,12 @@ import { IntakeBox } from "@/components/intake/IntakeBox";
 import { RoleBadge } from "@/components/RoleBadge";
 import { TaskPanel } from "@/components/task/TaskPanel";
 import { ErrorText } from "@/components/ui/ErrorText";
+import { statusStyle } from "@/components/status/Status";
 import { useAuth } from "@/lib/auth";
 import { listMembers, listProjects, listTasks } from "@/lib/endpoints";
 import { errorMessage } from "@/lib/errors";
 import { can } from "@/lib/permissions";
-import type { Member, Project, Task } from "@/lib/types";
+import { STATUSES, type Member, type Project, type Task } from "@/lib/types";
 
 export default function ProjectPage() {
   const projectId = Number(useParams<{ id: string }>().id);
@@ -94,7 +95,7 @@ export default function ProjectPage() {
       </div>
     );
   }
-  if (!tasks || !project || !role) return <p className="text-sm text-muted">Loading board...</p>;
+  if (!tasks || !project || !role) return <BoardSkeleton />;
 
   const open = tasks.find((t) => t.id === openId) ?? null;
 
@@ -127,7 +128,7 @@ export default function ProjectPage() {
       {can.useIntake(role) && <IntakeBox projects={projects} currentProjectId={projectId} onCreated={upsert} />}
       {can.createTask(role) && <NewTaskForm projectId={projectId} onCreated={upsert} />}
       {role === "viewer" && (
-        <p className="rounded bg-page px-3 py-2 text-sm text-muted">
+        <p className="rounded-lg bg-page px-3 py-2 text-sm text-muted">
           You can view this project. Ask an admin for the standard role to add or change tasks.
         </p>
       )}
@@ -148,6 +149,25 @@ export default function ProjectPage() {
           onClose={close}
         />
       )}
+    </div>
+  );
+}
+
+// The board's shape while it loads: a title bar and four tinted lanes.
+function BoardSkeleton() {
+  return (
+    <div className="space-y-6" aria-hidden="true">
+      <div className="h-8 w-64 rounded-lg bg-line motion-safe:animate-pulse" />
+      <div className="grid gap-4 md:grid-cols-4">
+        {STATUSES.map((s, i) => (
+          <div key={s.value} className={`space-y-2 rounded-lg p-2.5 ${statusStyle[s.value].bg}`}>
+            <div className="h-5 w-24 rounded-lg bg-card/75" />
+            {Array.from({ length: 3 - (i % 2) }, (_, j) => (
+              <div key={j} className="h-20 rounded-lg bg-card motion-safe:animate-pulse" />
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

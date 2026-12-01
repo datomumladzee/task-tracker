@@ -8,6 +8,7 @@ import { LIMITS } from "@/lib/limits";
 import { Select } from "../ui/Select";
 import { useState } from "react";
 import { Button } from "../ui/Button";
+import { card } from "../ui/card";
 import { ErrorText } from "../ui/ErrorText";
 import { Input } from "../ui/Input";
 import { addMember } from "@/lib/endpoints";
@@ -36,8 +37,8 @@ export function AddMemberForm({ projectId, onAdded }: { projectId: number; onAdd
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-lg border border-line bg-card p-4">
-      <h2 className="font-semibold">Add a person</h2>
+    <form onSubmit={submit} aria-labelledby="add-member-title" className={`${card} space-y-3 p-5`}>
+      <h2 id="add-member-title" className="font-brand font-semibold text-ink">Add a person</h2>
       <p className="text-xs text-muted">They need an account already. Adding does not send an invite.</p>
       <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={LIMITS.email} required />
       <label className="block text-sm">

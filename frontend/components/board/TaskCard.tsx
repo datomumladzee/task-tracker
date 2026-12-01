@@ -78,7 +78,7 @@ export function TaskCard({ task, canMove, onMoved, onOpen }: Props) {
     // No border: the card is white on its column's tint, lifted by a soft
     // two-layer shadow that deepens on hover.
     <article
-      className="group relative isolate grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] gap-x-2 rounded-lg bg-card p-3 pl-2 shadow-[0_1px_2px_rgb(16_44_64/0.08),0_2px_8px_-2px_rgb(16_44_64/0.08)] transition-[translate,box-shadow] duration-150 hover:shadow-md motion-safe:hover:-translate-y-0.5 has-[.card-open:focus-visible]:outline-2 has-[.card-open:focus-visible]:outline-offset-2 has-[.card-open:focus-visible]:outline-navy"
+      className="group relative isolate grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] gap-x-2 rounded-lg bg-card p-3 pl-2 shadow-[0_1px_2px_rgb(16_44_64/0.08),0_2px_8px_-2px_rgb(16_44_64/0.08)] transition-shadow duration-150 hover:shadow-md has-[.card-open:focus-visible]:outline-2 has-[.card-open:focus-visible]:outline-offset-2 has-[.card-open:focus-visible]:outline-navy"
     >
       {/* The status icon, first thing on the card. relative z-10 puts it
           above the card's click layer, so it never opens the task. -mt-1
@@ -123,14 +123,14 @@ export function TaskCard({ task, canMove, onMoved, onOpen }: Props) {
 
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-            <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium ${pri.chip}`}>
+            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${pri.chip}`}>
               <PriorityBars priority={task.priority} />
               <span className="sr-only">Priority: </span>
               {task.priority}
             </span>
             {task.due_date && (
               <span
-                className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs ${
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs ${
                   overdue ? "bg-danger-bg font-semibold text-danger" : "bg-page text-muted"
                 }`}
               >

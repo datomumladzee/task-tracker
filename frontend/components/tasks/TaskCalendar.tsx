@@ -11,6 +11,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { LetterTile } from "../projects/LetterTile";
+import { card } from "../ui/card";
 import {
   addDays,
   addMonths,
@@ -85,7 +86,7 @@ function MonthView({ byDay, today }: { byDay: Map<string, MyTask[]>; today: stri
         prevLabel="Previous month"
         nextLabel="Next month"
       />
-      <div className="overflow-hidden rounded-xl border border-line bg-card">
+      <div className={`${card} overflow-hidden`}>
         <div className="grid grid-cols-7 border-b border-line bg-page text-xs font-semibold text-muted" aria-hidden="true">
           {WEEKDAYS.map((d) => (
             <span key={d} className="px-2 py-2">
@@ -127,7 +128,7 @@ function MonthView({ byDay, today }: { byDay: Map<string, MyTask[]>; today: stri
                         <button
                           type="button"
                           onClick={() => setExpanded(new Set(expanded).add(day))}
-                          className="w-full rounded px-1.5 text-left text-xs font-medium text-navy hover:underline"
+                          className="w-full rounded-lg px-1.5 text-left text-xs font-medium text-navy hover:underline"
                         >
                           +{list.length - shown.length} more
                         </button>
@@ -160,7 +161,7 @@ function WeekView({ byDay, today }: { byDay: Map<string, MyTask[]>; today: strin
         prevLabel="Previous week"
         nextLabel="Next week"
       />
-      <ol className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-card">
+      <ol className={`${card} divide-y divide-line overflow-hidden`}>
         {weekOf(start).map((day) => {
           const list = byDay.get(day) ?? [];
           const isToday = day === today;
@@ -205,7 +206,7 @@ function Nav(props: {
   prevLabel: string;
   nextLabel: string;
 }) {
-  const arrow = "flex h-9 w-9 items-center justify-center rounded border border-line bg-card text-ink hover:border-navy";
+  const arrow = "flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-card text-ink hover:border-navy";
   return (
     <div className="flex items-center gap-2">
       <button type="button" onClick={props.onPrev} aria-label={props.prevLabel} className={arrow}>
@@ -218,7 +219,7 @@ function Nav(props: {
       <button type="button" onClick={props.onNext} aria-label={props.nextLabel} className={arrow}>
         <span aria-hidden="true">›</span>
       </button>
-      <button type="button" onClick={props.onToday} className="ml-1 rounded border border-line bg-card px-3 py-1.5 text-sm font-medium text-ink hover:border-navy sm:ml-auto">
+      <button type="button" onClick={props.onToday} className="ml-1 rounded-lg border border-line bg-card px-3 py-1.5 text-sm font-medium text-ink hover:border-navy sm:ml-auto">
         Today
       </button>
     </div>
@@ -236,7 +237,7 @@ function Chip({ item, today, roomy = false }: { item: MyTask; today: string; roo
     <Link
       href={`/projects/${project.id}`}
       title={`${task.title} · ${project.name}`}
-      className={`flex min-w-0 items-center gap-1.5 rounded ${roomy ? "px-2 py-1.5 text-sm" : "px-1.5 py-0.5 text-xs"} ${look}`}
+      className={`flex min-w-0 items-center gap-1.5 rounded-lg ${roomy ? "px-2 py-1.5 text-sm" : "px-1.5 py-0.5 text-xs"} ${look}`}
     >
       <LetterTile id={project.id} name={project.name} size="xs" />
       <span className="truncate">{task.title}</span>

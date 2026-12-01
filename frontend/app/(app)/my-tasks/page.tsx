@@ -15,6 +15,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MyTaskRow } from "@/components/tasks/MyTaskRow";
 import { TaskCalendar } from "@/components/tasks/TaskCalendar";
 import { ErrorText } from "@/components/ui/ErrorText";
+import { card } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
 import { GROUPS, groupOf, myTasks, todayIso, type Group, type MyTask } from "@/lib/projectStats";
 import { useProjectsWithTasks } from "@/lib/useProjectsWithTasks";
@@ -89,7 +90,7 @@ function MyTasks() {
                 type="button"
                 aria-pressed={view === v}
                 onClick={() => setView(v)}
-                className={`rounded-md px-3 py-1 text-sm font-medium ${view === v ? "bg-card text-navy shadow-sm" : "text-muted hover:text-ink"}`}
+                className={`rounded-lg px-3 py-1 text-sm font-medium ${view === v ? "bg-card text-navy shadow-sm" : "text-muted hover:text-ink"}`}
               >
                 {v === "list" ? "List" : "Calendar"}
               </button>
@@ -103,13 +104,13 @@ function MyTasks() {
       {view === "list" && (projects === null || (items.length === 0 && !settled)) && !error && (
         <div className="space-y-3" aria-hidden="true">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-16 rounded-xl border border-line bg-card motion-safe:animate-pulse" />
+            <div key={i} className={`${card} h-16 motion-safe:animate-pulse`} />
           ))}
         </div>
       )}
 
       {view === "list" && settled && items.length === 0 && !error && (
-        <div className="rounded-xl border border-dashed border-line bg-card px-6 py-10 text-center">
+        <div className="rounded-lg border border-dashed border-line bg-card px-6 py-10 text-center">
           <h2 className="font-brand text-lg font-semibold text-ink">Nothing assigned to you</h2>
           <p className="mt-1 text-sm text-muted">Tasks you are assigned show up here, from every project you are in.</p>
         </div>

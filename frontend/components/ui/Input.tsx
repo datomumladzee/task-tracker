@@ -89,7 +89,7 @@ export function Input({ label, tone = "light", size, error, className = "", id, 
             onClick={() => setShown((s) => !s)}
             aria-controls={inputId}
             aria-label={shown ? "Hide password" : "Show password"}
-            className={`absolute inset-y-0 right-0 flex items-center rounded px-3 ${look.reveal}`}
+            className={`absolute inset-y-0 right-0 flex items-center rounded-lg px-3 ${look.reveal}`}
           >
             <EyeIcon slashed={shown} />
           </button>

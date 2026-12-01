@@ -20,7 +20,7 @@ export function AuthCard({ title, subtitle, children }: Props) {
     // The global focus ring is navy and would vanish here, so everything
     // focused inside gets a lime one, about 11.8:1 on the card.
     <main className="flex min-h-dvh items-center justify-center bg-linear-to-br from-night-top via-night-mid to-night-end px-4 py-8 text-on-dark [&_:focus-visible]:outline-lime">
-      <div className="w-full space-y-6 rounded-xl border border-line-on-dark bg-surface-on-dark p-6 shadow-2xl shadow-black/40 sm:max-w-[400px] sm:p-8">
+      <div className="w-full space-y-6 rounded-lg border border-line-on-dark bg-surface-on-dark p-6 shadow-2xl shadow-black/40 sm:max-w-[400px] sm:p-8">
         <div className="flex justify-center">
           <Logo />
         </div>

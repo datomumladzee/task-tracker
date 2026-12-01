@@ -14,6 +14,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { DraftCard } from "./DraftCard";
 import { AiBadge } from "../AiBadge";
+import { card } from "../ui/card";
 import { Button } from "../ui/Button";
 import { ErrorText } from "../ui/ErrorText";
 import { ApiError } from "@/lib/api";
@@ -75,7 +76,7 @@ export function IntakeBox({ projects, currentProjectId, onCreated }: Props) {
   const elsewhere = created && created.project_id !== currentProjectId ? projects.find((p) => p.id === created.project_id) : null;
 
   return (
-    <section className="space-y-3 rounded-lg border border-line bg-card p-4 shadow-sm">
+    <section className={`${card} space-y-3 p-4`}>
       <form onSubmit={submit} className="flex items-center gap-2">
         <AiBadge />
         <input
@@ -104,7 +105,7 @@ export function IntakeBox({ projects, currentProjectId, onCreated }: Props) {
       {!(error && waitUntil && !waiting) && <ErrorText message={error} />}
 
       {created && (
-        <p className="rounded bg-ok-bg px-3 py-2 text-sm break-words text-ok">
+        <p className="rounded-lg bg-ok-bg px-3 py-2 text-sm break-words text-ok">
           Created &ldquo;{created.title}&rdquo;
           {elsewhere ? (
             <>

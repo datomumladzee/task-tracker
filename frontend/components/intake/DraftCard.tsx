@@ -9,6 +9,7 @@ import { LIMITS } from "@/lib/limits";
 import { fieldClass } from "../ui/field";
 import { useEffect, useState } from "react";
 import { AiBadge } from "../AiBadge";
+import { card } from "../ui/card";
 import { AssigneeChoice } from "./AssigneeChoice";
 import { useAuth } from "@/lib/auth";
 import { ASSIGN_LIMIT_NOTE, can } from "@/lib/permissions";
@@ -179,7 +180,7 @@ export function DraftCard({ parsed, projects, onCreated, onReparse, onDiscard }:
   const status = edits.status ?? draft.status;
 
   return (
-    <div className="space-y-4 rounded-lg border border-line bg-card p-4 shadow-sm">
+    <div className={`${card} space-y-4 p-4`}>
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="flex items-center gap-2 font-semibold"><AiBadge /> Draft</h3>
         <p className="truncate text-xs text-muted" title={parsed.text}>from &ldquo;{parsed.text}&rdquo;</p>
