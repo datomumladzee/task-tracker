@@ -36,6 +36,7 @@ export function TwoFactorSetup({ enabled, onVerified }: Props) {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState<"yes" | "failed" | null>(null);
 
   async function start() {
     setBusy(true);
@@ -43,6 +44,7 @@ export function TwoFactorSetup({ enabled, onVerified }: Props) {
     try {
       setSetup(await totpSetup());
       setCode("");
+      setCopied(null);
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -59,6 +61,17 @@ export function TwoFactorSetup({ enabled, onVerified }: Props) {
     setError(null);
     // Focus back to the button that opened setup, for keyboard users.
     requestAnimationFrame(() => document.getElementById(START_BUTTON_ID)?.focus());
+  }
+
+  // Copies the secret as the app expects it, without the display spaces.
+  async function copySecret(secret: string) {
+    try {
+      await navigator.clipboard.writeText(secret);
+      setCopied("yes");
+    } catch {
+      setCopied("failed");
+    }
+    setTimeout(() => setCopied(null), 2000);
   }
 
   async function verify(e: React.FormEvent) {
@@ -104,38 +117,61 @@ export function TwoFactorSetup({ enabled, onVerified }: Props) {
                 if (e.key === "Escape" && !busy) cancel();
               }}
             >
-              <div className="flex flex-wrap items-start gap-6">
-                <div className="rounded-lg border border-line bg-card p-3 shadow-sm">
-                  <QRCodeSVG value={setup.provisioning_uri} size={180} />
+              {/* A container query, not a screen one: with the sidebar open the
+                  card is narrow even on a tablet. QR on top until the card has
+                  room for both side by side. */}
+              <div className="@container">
+                <div className="grid gap-5 @lg:grid-cols-[auto_minmax(0,1fr)] @lg:items-start @lg:gap-6">
+                  <div className="justify-self-center rounded-lg border border-line bg-card p-3 shadow-sm @lg:justify-self-start">
+                    <QRCodeSVG value={setup.provisioning_uri} size={180} />
+                  </div>
+                  <ol className="space-y-3 text-sm text-ink">
+                    <li className="flex gap-2.5">
+                      <Step n={1} />
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <p>Scan the code with an authenticator app, or type this secret in by hand:</p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {/* Groups of four, wrapping only between groups. */}
+                          <code className="min-w-0 flex-1 basis-44 rounded-lg border border-line bg-page px-2.5 py-1.5 font-mono text-sm tracking-wide">
+                            {setup.secret.match(/.{1,4}/g)?.join(" ")}
+                          </code>
+                          <Button type="button" variant="secondary" onClick={() => copySecret(setup.secret)} className="shrink-0">
+                            {copied === "yes" ? "Copied" : "Copy"}
+                          </Button>
+                        </div>
+                        <p aria-live="polite" className={copied === "failed" ? "text-xs text-danger" : "sr-only"}>
+                          {copied === "yes" ? "Secret copied" : copied === "failed" ? "Could not copy. Select the secret and copy it by hand." : ""}
+                        </p>
+                      </div>
+                    </li>
+                    <li className="flex gap-2.5">
+                      <Step n={2} />
+                      <p>Enter the 6-digit code the app shows.</p>
+                    </li>
+                  </ol>
                 </div>
-                <ol className="min-w-0 flex-1 space-y-3 text-sm text-ink">
-                  <li className="flex gap-2.5">
-                    <Step n={1} />
-                    <div className="min-w-0 space-y-1.5">
-                      <p>Scan the code with an authenticator app, or type this secret in by hand:</p>
-                      <code className="block break-all rounded-lg border border-line bg-page px-2.5 py-1.5 font-mono text-xs">{setup.secret}</code>
-                    </div>
-                  </li>
-                  <li className="flex gap-2.5">
-                    <Step n={2} />
-                    <p>Enter the 6-digit code the app shows.</p>
-                  </li>
-                </ol>
               </div>
-              <form onSubmit={verify} className="flex flex-wrap items-end gap-2">
-                <Input
-                  label="Code"
-                  maxLength={LIMITS.code}
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  required
-                />
-                <Button type="submit" disabled={busy || code.length !== 6}>Verify</Button>
-                <Button type="button" variant="quiet" onClick={cancel} disabled={busy}>
-                  Cancel
-                </Button>
+              {/* Phones: the field full width, buttons on the row below. Wider:
+                  one row, the field sized for six digits. */}
+              <form onSubmit={verify} className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-2">
+                <div className="sm:w-44">
+                  <Input
+                    label="Code"
+                    maxLength={LIMITS.code}
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    className="font-mono tracking-[0.3em]"
+                    required
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <Button type="submit" disabled={busy || code.length !== 6}>Verify</Button>
+                  <Button type="button" variant="quiet" onClick={cancel} disabled={busy}>
+                    Cancel
+                  </Button>
+                </div>
               </form>
               {/* Only while setup is open and not verified: that is the only
                   time starting again can break an earlier scan. */}
