@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/Input";
 import { useAuth } from "@/lib/auth";
 import { login, register } from "@/lib/endpoints";
 import { errorMessage } from "@/lib/errors";
+import { useRetryWait, waitLabel } from "@/lib/useRetryWait";
 import { checkEmail, checkName, checkNewPassword, useFieldErrors } from "@/lib/validation";
 
 export default function RegisterPage() {
@@ -25,6 +26,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const rate = useRetryWait();
   const { errors, validateAll, recheck } = useFieldErrors<"fullName" | "email" | "password">();
 
   // Already signed in: this page has nothing to offer.
@@ -39,6 +41,7 @@ export default function RegisterPage() {
     if (!validateAll(e.currentTarget, checks)) return;
     setBusy(true);
     setError(null);
+    rate.reset();
     try {
       await register({ email, password, full_name: fullName });
       const reply = await login({ email, password });
@@ -48,6 +51,7 @@ export default function RegisterPage() {
       }
     } catch (err) {
       setError(errorMessage(err));
+      rate.note(err);
     } finally {
       setBusy(false);
     }
@@ -108,9 +112,9 @@ export default function RegisterPage() {
           maxLength={LIMITS.password}
           required
         />
-        <ErrorText message={error} tone="dark" />
-        <Button type="submit" size="lg" tone="dark" disabled={busy} className="w-full">
-          {busy ? "Signing up..." : "Sign up"}
+        <ErrorText message={rate.over ? null : error} tone="dark" />
+        <Button type="submit" size="lg" tone="dark" disabled={busy || rate.wait > 0} className="w-full">
+          {rate.wait > 0 ? waitLabel(rate.wait) : busy ? "Signing up..." : "Sign up"}
         </Button>
         <p className="text-center text-sm text-muted-on-dark">
           Have an account? <Link href="/login" className="text-on-dark underline hover:text-white">Sign in</Link>

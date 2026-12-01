@@ -16,6 +16,7 @@ import { ErrorText } from "./ui/ErrorText";
 import { Input } from "./ui/Input";
 import { totpDisable } from "@/lib/endpoints";
 import { errorMessage } from "@/lib/errors";
+import { useRetryWait, waitLabel } from "@/lib/useRetryWait";
 import type { User } from "@/lib/types";
 
 const OPEN_BUTTON_ID = "turn-off-2fa-button";
@@ -27,6 +28,7 @@ export function TwoFactorDisable({ onDisabled }: { onDisabled: (user: User) => v
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const rate = useRetryWait();
 
   function close() {
     setOpen(false);
@@ -41,10 +43,12 @@ export function TwoFactorDisable({ onDisabled }: { onDisabled: (user: User) => v
     e.preventDefault();
     setBusy(true);
     setError(null);
+    rate.reset();
     try {
       onDisabled(await totpDisable({ password, code }));
     } catch (err) {
       setError(errorMessage(err));
+      rate.note(err);
       setCode("");
       setBusy(false);
       // Clearing the code disables the submit button, which had focus, and a
@@ -98,15 +102,15 @@ export function TwoFactorDisable({ onDisabled }: { onDisabled: (user: User) => v
         autoComplete="one-time-code"
         required
       />
-      <ErrorText message={error} />
+      <ErrorText message={rate.over ? null : error} />
       <div className="flex gap-2">
         {/* Solid red only here, where it means "this really happens now". */}
         <button
           type="submit"
-          disabled={busy || !password || code.length !== 6}
+          disabled={busy || rate.wait > 0 || !password || code.length !== 6}
           className="rounded-lg border border-transparent bg-danger px-3 py-1.5 text-sm font-medium text-white hover:bg-danger/90 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {busy ? "Turning off..." : "Turn off"}
+          {rate.wait > 0 ? waitLabel(rate.wait) : busy ? "Turning off..." : "Turn off"}
         </button>
         <Button type="button" variant="quiet" onClick={close} disabled={busy}>
           Cancel

@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/Input";
 import { safeNext, useAuth } from "@/lib/auth";
 import { login, totpLogin } from "@/lib/endpoints";
 import { errorMessage } from "@/lib/errors";
+import { useRetryWait, waitLabel } from "@/lib/useRetryWait";
 import { checkEmail, checkLoginPassword, useFieldErrors } from "@/lib/validation";
 
 // The page to return to: /login?next=/projects/45 came from RequireAuth.
@@ -37,6 +38,7 @@ export default function LoginPage() {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const rate = useRetryWait();
   const { errors, validateAll, recheck } = useFieldErrors<"email" | "password">();
 
   // Already signed in, for example after a refresh: nothing to do here.
@@ -55,6 +57,7 @@ export default function LoginPage() {
     if (!validateAll(e.currentTarget, { email: checkEmail(email), password: checkLoginPassword(password) })) return;
     setBusy(true);
     setError(null);
+    rate.reset();
     try {
       const reply = await login({ email, password });
       if (reply.mfa_required && reply.pending_token) {
@@ -64,6 +67,7 @@ export default function LoginPage() {
       }
     } catch (err) {
       setError(errorMessage(err));
+      rate.note(err);
     } finally {
       setBusy(false);
     }
@@ -74,6 +78,7 @@ export default function LoginPage() {
     if (!pendingToken) return;
     setBusy(true);
     setError(null);
+    rate.reset();
     try {
       const reply = await totpLogin({ pending_token: pendingToken, code });
       if (reply.access_token) await finish(reply.access_token);
@@ -81,6 +86,7 @@ export default function LoginPage() {
       // Either a wrong code (try again) or the pending token's five minutes
       // ran out (start over). The message says which.
       setError(errorMessage(err));
+      rate.note(err);
       setCode("");
     } finally {
       setBusy(false);
@@ -92,6 +98,7 @@ export default function LoginPage() {
     setCode("");
     setPassword("");
     setError(null);
+    rate.reset();
   }
 
   // Still checking a stored token, or signed in and about to leave.
@@ -112,9 +119,9 @@ export default function LoginPage() {
             autoFocus
             required
           />
-          <ErrorText message={error} tone="dark" />
-          <Button type="submit" size="lg" tone="dark" disabled={busy || code.length !== 6} className="w-full">
-            Verify
+          <ErrorText message={rate.over ? null : error} tone="dark" />
+          <Button type="submit" size="lg" tone="dark" disabled={busy || rate.wait > 0 || code.length !== 6} className="w-full">
+            {rate.wait > 0 ? waitLabel(rate.wait) : "Verify"}
           </Button>
           <button type="button" onClick={startOver} className="w-full text-sm text-muted-on-dark underline hover:text-on-dark">
             Start over
@@ -159,9 +166,9 @@ export default function LoginPage() {
           autoComplete="current-password"
           required
         />
-        <ErrorText message={error} tone="dark" />
-        <Button type="submit" size="lg" tone="dark" disabled={busy} className="w-full">
-          {busy ? "Signing in..." : "Sign in"}
+        <ErrorText message={rate.over ? null : error} tone="dark" />
+        <Button type="submit" size="lg" tone="dark" disabled={busy || rate.wait > 0} className="w-full">
+          {rate.wait > 0 ? waitLabel(rate.wait) : busy ? "Signing in..." : "Sign in"}
         </Button>
         <p className="text-center text-sm text-muted-on-dark">
           No account? <Link href="/register" className="text-on-dark underline hover:text-white">Sign up</Link>
