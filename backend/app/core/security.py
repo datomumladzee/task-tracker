@@ -21,6 +21,15 @@ TokenType = Literal["access", "pending_2fa"]
 # The window to type a 6 digit code, not a session length.
 PENDING_2FA_EXPIRE_MINUTES = 5
 
+# Clock tolerance when checking a token's iat and exp, in seconds. The wall
+# clock can step backwards (WSL2 corrects its clock against Windows, by up to
+# a second at a time), and without this a token issued a moment before such a
+# step reads as "issued in the future" and is refused with a 401 on the very
+# next request. The cost: an expired token keeps working for up to this many
+# seconds longer. Applies to both token types, since both go through
+# decode_token.
+TOKEN_LEEWAY_SECONDS = 10
+
 # Argon2id. Built once at import, because it holds tuned cost parameters.
 password_hash = PasswordHash.recommended()
 
@@ -87,9 +96,12 @@ def decode_token(token: str, expected_type: TokenType = "access") -> str | None:
     name its own algorithm, including "none".
     """
     try:
-        payload = jwt.decode(token, settings.secret_key, algorithms=[ALGORITHM])
+        payload = jwt.decode(
+            token, settings.secret_key, algorithms=[ALGORITHM], leeway=TOKEN_LEEWAY_SECONDS
+        )
     except jwt.InvalidTokenError:
-        # Covers a bad signature, a tampered payload, and an expired token.
+        # Covers a bad signature, a tampered payload, an expired token, and
+        # one issued in the future, each beyond the leeway above.
         return None
 
     # A pending_2fa token must never be accepted where an access token is
