@@ -5,13 +5,14 @@
 // because the backend has no endpoint for changing name or email.
 
 import { TwoFactorSetup } from "@/components/TwoFactorSetup";
+import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/lib/auth";
 import type { User } from "@/lib/types";
 
 const card = "rounded-xl border border-line bg-card p-5 shadow-sm sm:p-6";
 
 export default function SettingsPage() {
-  const { user, updateUser } = useAuth();
+  const { user, updateUser, signOut } = useAuth();
   if (!user) return null;
   const enabled = user.totp_enabled;
 
@@ -22,7 +23,7 @@ export default function SettingsPage() {
         <p className="text-sm text-muted">Your account and sign-in security.</p>
       </div>
 
-      <Account user={user} />
+      <Account user={user} onSignOut={signOut} />
 
       <section aria-labelledby="two-factor-title" className={`${card} space-y-5`}>
         <div className="flex items-start gap-3">
@@ -45,24 +46,32 @@ export default function SettingsPage() {
   );
 }
 
-// The avatar matches the one in the user menu: lime means "you".
-function Account({ user }: { user: User }) {
+// The avatar matches the one in the user menu: lime means "you". Sign out
+// does exactly what the user menu's Sign out does. It is the outlined
+// button, not red: signing out loses nothing.
+function Account({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   const initial = (user.full_name.trim() || user.email).charAt(0).toUpperCase();
   const since = new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric" }).format(new Date(user.created_at));
   return (
     <section aria-labelledby="account-title" className={card}>
       <h2 id="account-title" className="sr-only">Account</h2>
-      <div className="flex items-center gap-4">
-        <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-lime font-brand text-xl font-semibold text-navy">
-          {initial}
-        </span>
-        <div className="min-w-0">
-          <p className="truncate font-brand text-lg font-semibold text-ink" title={user.full_name}>{user.full_name}</p>
-          <p className="truncate text-sm text-ink" title={user.email}>{user.email}</p>
-          <p className="mt-0.5 text-xs text-muted">
-            Member since <time dateTime={user.created_at}>{since}</time>
-          </p>
+      {/* Side by side from 640px; on a phone the button goes under the name. */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 flex-1 items-center gap-4">
+          <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-lime font-brand text-xl font-semibold text-navy">
+            {initial}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate font-brand text-lg font-semibold text-ink" title={user.full_name}>{user.full_name}</p>
+            <p className="truncate text-sm text-ink" title={user.email}>{user.email}</p>
+            <p className="mt-0.5 text-xs text-muted">
+              Member since <time dateTime={user.created_at}>{since}</time>
+            </p>
+          </div>
         </div>
+        <Button variant="secondary" onClick={onSignOut} className="self-start sm:self-auto">
+          Sign out
+        </Button>
       </div>
     </section>
   );
