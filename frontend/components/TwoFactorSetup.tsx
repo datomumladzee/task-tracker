@@ -29,6 +29,8 @@ type Props = {
   onVerified: (user: User) => void;
 };
 
+const START_BUTTON_ID = "start-2fa-setup-button";
+
 export function TwoFactorSetup({ enabled, onVerified }: Props) {
   const [setup, setSetup] = useState<TotpSetupResponse | null>(null);
   const [code, setCode] = useState("");
@@ -46,6 +48,17 @@ export function TwoFactorSetup({ enabled, onVerified }: Props) {
     } finally {
       setBusy(false);
     }
+  }
+
+  // Back out of setup. Frontend only: the backend keeps the unverified
+  // secret, but it does nothing, because only verify turns 2FA on and login
+  // asks for a code only when it is on. The next setup replaces the secret.
+  function cancel() {
+    setSetup(null);
+    setCode("");
+    setError(null);
+    // Focus back to the button that opened setup, for keyboard users.
+    requestAnimationFrame(() => document.getElementById(START_BUTTON_ID)?.focus());
   }
 
   async function verify(e: React.FormEvent) {
@@ -68,15 +81,6 @@ export function TwoFactorSetup({ enabled, onVerified }: Props) {
 
   return (
     <div className="space-y-4">
-      <p className="flex items-center gap-2 text-sm">
-        Status:
-        {enabled ? (
-          <span className="rounded bg-ok-bg px-2 py-0.5 text-ok">On</span>
-        ) : (
-          <span className="rounded bg-line px-2 py-0.5 text-ink">Off</span>
-        )}
-      </p>
-
       {enabled ? (
         <>
           <p className="text-sm text-muted">
@@ -86,31 +90,39 @@ export function TwoFactorSetup({ enabled, onVerified }: Props) {
         </>
       ) : (
         <>
-          <p className="rounded bg-warn-bg px-3 py-2 text-sm text-warn">
-            Running setup again before verifying replaces the secret. Any code from an earlier scan stops working, so
-            delete that entry from your authenticator app and scan the new QR code.
-          </p>
-
           {!setup && (
-            <Button onClick={start} disabled={busy}>
+            <Button id={START_BUTTON_ID} onClick={start} disabled={busy}>
               {busy ? "Starting..." : "Set up two-factor authentication"}
             </Button>
           )}
 
           {setup && (
-            <div className="space-y-4">
+            // Escape anywhere in the setup view cancels, like the other forms.
+            <div
+              className="space-y-5 border-t border-line pt-5"
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && !busy) cancel();
+              }}
+            >
               <div className="flex flex-wrap items-start gap-6">
-                <div className="rounded border border-line bg-card p-3">
+                <div className="rounded-xl border border-line bg-card p-3 shadow-sm">
                   <QRCodeSVG value={setup.provisioning_uri} size={180} />
                 </div>
-                <div className="space-y-2 text-sm">
-                  <p>1. Scan the code with an authenticator app.</p>
-                  <p>Or type this secret in by hand:</p>
-                  <code className="block break-all rounded bg-page px-2 py-1 font-mono">{setup.secret}</code>
-                  <p>2. Enter the 6-digit code the app shows.</p>
-                </div>
+                <ol className="min-w-0 flex-1 space-y-3 text-sm text-ink">
+                  <li className="flex gap-2.5">
+                    <Step n={1} />
+                    <div className="min-w-0 space-y-1.5">
+                      <p>Scan the code with an authenticator app, or type this secret in by hand:</p>
+                      <code className="block break-all rounded-lg border border-line bg-page px-2.5 py-1.5 font-mono text-xs">{setup.secret}</code>
+                    </div>
+                  </li>
+                  <li className="flex gap-2.5">
+                    <Step n={2} />
+                    <p>Enter the 6-digit code the app shows.</p>
+                  </li>
+                </ol>
               </div>
-              <form onSubmit={verify} className="flex max-w-xs items-end gap-2">
+              <form onSubmit={verify} className="flex flex-wrap items-end gap-2">
                 <Input
                   label="Code"
                   maxLength={LIMITS.code}
@@ -121,8 +133,19 @@ export function TwoFactorSetup({ enabled, onVerified }: Props) {
                   required
                 />
                 <Button type="submit" disabled={busy || code.length !== 6}>Verify</Button>
+                <Button type="button" variant="quiet" onClick={cancel} disabled={busy}>
+                  Cancel
+                </Button>
               </form>
-              <Button variant="secondary" onClick={start} disabled={busy}>Start again with a new secret</Button>
+              {/* Only while setup is open and not verified: that is the only
+                  time starting again can break an earlier scan. */}
+              <div className="space-y-3 rounded-lg bg-warn-bg px-4 py-3">
+                <p className="text-sm text-warn">
+                  Starting again replaces the secret. Any code from an earlier scan stops working, so delete that entry
+                  from your authenticator app and scan the new QR code.
+                </p>
+                <Button variant="secondary" onClick={start} disabled={busy}>Start again with a new secret</Button>
+              </div>
             </div>
           )}
         </>
@@ -130,5 +153,15 @@ export function TwoFactorSetup({ enabled, onVerified }: Props) {
 
       <ErrorText message={error} />
     </div>
+  );
+}
+
+// The step number in a small navy circle; the <ol> already numbers the steps
+// for screen readers.
+function Step({ n }: { n: number }) {
+  return (
+    <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-navy text-[11px] font-semibold text-white">
+      {n}
+    </span>
   );
 }
