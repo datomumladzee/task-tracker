@@ -203,7 +203,12 @@ export function Select({
         choose(active);
         return;
       case "Escape":
+        // Only the open list closes. stopPropagation keeps this Escape from
+        // reaching whatever holds the dropdown and listens for Escape too
+        // (the task panel, the project forms), so a second Escape, with the
+        // list closed, is the one that closes those.
         e.preventDefault();
+        e.stopPropagation();
         close();
         return;
       case "Tab":
