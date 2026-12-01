@@ -27,12 +27,13 @@
 
 import { useState } from "react";
 import { StatusIcon, statusLabel, statusStyle } from "../status/Status";
+import { Avatar } from "../ui/Avatar";
 import { PriorityBars } from "../ui/PriorityBars";
 import { Select } from "../ui/Select";
 import { moveTask } from "@/lib/endpoints";
 import { errorMessage } from "@/lib/errors";
 import { dueLabel, todayIso } from "@/lib/projectStats";
-import { STATUSES, type Task, type TaskPriority, type TaskStatus } from "@/lib/types";
+import { PRIORITY_LABEL, STATUSES, type Task, type TaskPriority, type TaskStatus } from "@/lib/types";
 
 // Priority chips stay neutral except high, so they never look like a status
 // (amber is In review, for example). The bars say the level without colour.
@@ -126,7 +127,7 @@ export function TaskCard({ task, canMove, onMoved, onOpen }: Props) {
             <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${pri.chip}`}>
               <PriorityBars priority={task.priority} />
               <span className="sr-only">Priority: </span>
-              {task.priority}
+              {PRIORITY_LABEL[task.priority]}
             </span>
             {task.due_date && (
               <span
@@ -143,42 +144,17 @@ export function TaskCard({ task, canMove, onMoved, onOpen }: Props) {
               </span>
             )}
           </div>
-          <Avatar name={task.assignee?.full_name ?? null} />
+          <Avatar
+            user={task.assignee}
+            size="sm"
+            label={task.assignee ? `Assigned to ${task.assignee.full_name}` : "Unassigned"}
+            title={task.assignee?.full_name ?? "Unassigned"}
+          />
         </div>
 
         {busy && <p className="text-xs text-muted">Moving...</p>}
         {error && <p role="alert" className="text-xs text-danger">{error}</p>}
       </div>
     </article>
-  );
-}
-
-// The assignee's initial in a small circle, the full name as its label and
-// tooltip. Nobody assigned: a dashed outline with a person icon.
-function Avatar({ name }: { name: string | null }) {
-  if (!name) {
-    return (
-      <span
-        role="img"
-        aria-label="Unassigned"
-        title="Unassigned"
-        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-dashed border-muted/50 text-muted"
-      >
-        <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-          <circle cx="8" cy="5.5" r="2.5" />
-          <path d="M3.5 13.5c.8-2.3 2.5-3.5 4.5-3.5s3.7 1.2 4.5 3.5" />
-        </svg>
-      </span>
-    );
-  }
-  return (
-    <span
-      role="img"
-      aria-label={`Assigned to ${name}`}
-      title={name}
-      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy text-[11px] font-semibold text-white"
-    >
-      {name.trim().charAt(0).toUpperCase()}
-    </span>
   );
 }

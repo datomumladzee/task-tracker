@@ -16,7 +16,6 @@ import { ASSIGN_LIMIT_NOTE, can } from "@/lib/permissions";
 import { StatusIcon, statusStyle } from "../status/Status";
 import { Select } from "../ui/Select";
 import { ProjectChoice } from "./ProjectChoice";
-import { UnsureBanner } from "./UnsureBanner";
 import { Button } from "../ui/Button";
 import { ErrorText } from "../ui/ErrorText";
 import { ApiError } from "@/lib/api";
@@ -25,6 +24,7 @@ import { errorMessage } from "@/lib/errors";
 import { chosenProjectId, confirmBody, isReady, type Answers, type DraftEdits } from "@/lib/intake";
 import {
   PRIORITIES,
+  PRIORITY_LABEL,
   STATUSES,
   type Candidate,
   type Member,
@@ -92,16 +92,6 @@ export function DraftCard({ parsed, projects, onCreated, onReparse, onDiscard }:
     };
   }, [projectId]);
   const memberList = projectId !== null && members?.projectId === projectId ? members.list : null;
-
-  // What is still open, for the banner. An answer closes a question even
-  // though the stored resolution keeps its original outcome.
-  const projectOpen = projectId === null ? projectRes.outcome : null;
-  const assigneeOpen =
-    answers.assigneeId === undefined && ["ambiguous", "unknown"].includes(shownAssignee.outcome)
-      ? shownAssignee.outcome
-      : shownAssignee.outcome === "waiting" && projectId === null
-        ? "waiting"
-        : null;
 
   // Record an edit only when it differs from the draft, so the confirm body
   // carries exactly what the user changed.
@@ -186,8 +176,6 @@ export function DraftCard({ parsed, projects, onCreated, onReparse, onDiscard }:
         <p className="truncate text-xs text-muted" title={parsed.text}>from &ldquo;{parsed.text}&rdquo;</p>
       </div>
 
-      <UnsureBanner project={projectOpen} assignee={assigneeOpen} />
-
       <div className="grid gap-3 md:grid-cols-2">
         <label className="block text-sm md:col-span-2">
           <span className="mb-1 block font-medium text-ink">Title</span>
@@ -236,7 +224,7 @@ export function DraftCard({ parsed, projects, onCreated, onReparse, onDiscard }:
             onChange={(v) => edit("priority", (v || undefined) as DraftEdits["priority"], draft.priority)}
             options={[
               ...(draft.priority === null ? [{ value: "", label: "Not said (medium)" }] : []),
-              ...PRIORITIES.map((p) => ({ value: p, label: p })),
+              ...PRIORITIES.map((p) => ({ value: p, label: PRIORITY_LABEL[p] })),
             ]}
           />
         </label>
@@ -276,7 +264,7 @@ export function DraftCard({ parsed, projects, onCreated, onReparse, onDiscard }:
         <div className="space-y-2">
           <ErrorText message={failure.message} />
           {failure.kind === "expired" && (
-            <Button variant="secondary" onClick={() => onReparse(parsed.text)}>Parse the sentence again</Button>
+            <Button variant="secondary" onClick={() => onReparse(parsed.text)}>Try again</Button>
           )}
         </div>
       )}
@@ -287,7 +275,6 @@ export function DraftCard({ parsed, projects, onCreated, onReparse, onDiscard }:
         </Button>
         <Button variant="secondary" onClick={onDiscard} disabled={busy}>Discard</Button>
       </div>
-      {!ready && <p className="text-xs text-muted">Answer the questions above to enable Confirm.</p>}
     </div>
   );
 }

@@ -12,7 +12,7 @@ import { Select } from "../ui/Select";
 import { ErrorText } from "../ui/ErrorText";
 import { createTask } from "@/lib/endpoints";
 import { errorMessage } from "@/lib/errors";
-import { PRIORITIES, type Task, type TaskPriority } from "@/lib/types";
+import { PRIORITIES, PRIORITY_LABEL, type Task, type TaskPriority } from "@/lib/types";
 
 type Props = {
   projectId: number;
@@ -21,7 +21,7 @@ type Props = {
 
 const priorityOptions = PRIORITIES.map((p) => ({
   value: p,
-  label: p,
+  label: PRIORITY_LABEL[p],
   icon: <PriorityBars priority={p} className={`h-3.5 w-3.5 ${p === "high" ? "text-danger" : ""}`} />,
 }));
 

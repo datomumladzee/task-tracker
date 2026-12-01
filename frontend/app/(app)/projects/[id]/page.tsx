@@ -11,8 +11,8 @@ import { useParams } from "next/navigation";
 import { Board } from "@/components/board/Board";
 import { NewTaskForm } from "@/components/board/NewTaskForm";
 import { DeleteProjectPanel } from "@/components/projects/DeleteProjectPanel";
-import { EditProjectForm } from "@/components/projects/EditProjectForm";
 import { MemberStack } from "@/components/projects/MemberStack";
+import { ProjectForm } from "@/components/projects/ProjectForm";
 import { PROJECT_ACTIONS_BUTTON_ID, ProjectActionsMenu } from "@/components/projects/ProjectActionsMenu";
 import { IntakeBox } from "@/components/intake/IntakeBox";
 import { RoleBadge } from "@/components/RoleBadge";
@@ -120,7 +120,7 @@ export default function ProjectPage() {
         </div>
       </div>
 
-      {panel === "edit" && <EditProjectForm project={project} onSaved={saved} onCancel={closePanel} />}
+      {panel === "edit" && <ProjectForm project={project} onDone={saved} onCancel={closePanel} />}
       {panel === "delete" && (
         <DeleteProjectPanel project={project} taskCount={tasks.length} memberCount={members.length} onCancel={closePanel} />
       )}

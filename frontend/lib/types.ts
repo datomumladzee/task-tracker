@@ -144,3 +144,7 @@ export const STATUSES: { value: TaskStatus; label: string }[] = [
 export const ROLES: ProjectRole[] = ["admin", "standard", "viewer"];
 
 export const PRIORITIES: TaskPriority[] = ["low", "medium", "high"];
+
+// What people see. The backend values stay lowercase.
+export const ROLE_LABEL: Record<ProjectRole, string> = { admin: "Admin", standard: "Standard", viewer: "Viewer" };
+export const PRIORITY_LABEL: Record<TaskPriority, string> = { low: "Low", medium: "Medium", high: "High" };

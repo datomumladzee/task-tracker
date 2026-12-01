@@ -12,7 +12,7 @@ import { card } from "../ui/card";
 import { changeMemberRole, removeMember } from "@/lib/endpoints";
 import { errorMessage } from "@/lib/errors";
 import { LAST_ADMIN_REASON } from "@/lib/members";
-import { ROLES, type Member, type ProjectRole } from "@/lib/types";
+import { ROLE_LABEL, ROLES, type Member, type ProjectRole } from "@/lib/types";
 
 type Props = {
   projectId: number;
@@ -54,7 +54,7 @@ export function MemberRow({ projectId, member, isMe, isAdmin, lastAdmin, onChang
             disabled={busy || lastAdmin}
             title={lastAdmin ? LAST_ADMIN_REASON : undefined}
             onChange={(v) => changeRole(v as ProjectRole)}
-            options={ROLES.map((r) => ({ value: r, label: r }))}
+            options={ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }))}
           />
         ) : (
           <RoleBadge role={member.role} />

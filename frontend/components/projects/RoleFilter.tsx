@@ -7,15 +7,15 @@
 // every screen reader knows. On phones the row scrolls sideways instead of
 // wrapping.
 
-import type { ProjectRole } from "@/lib/types";
+import { ROLE_LABEL, type ProjectRole } from "@/lib/types";
 
 export type RoleFilterValue = "all" | ProjectRole;
 
 const OPTIONS: { value: RoleFilterValue; label: string }[] = [
   { value: "all", label: "All" },
-  { value: "admin", label: "Admin" },
-  { value: "standard", label: "Standard" },
-  { value: "viewer", label: "Viewer" },
+  { value: "admin", label: ROLE_LABEL.admin },
+  { value: "standard", label: ROLE_LABEL.standard },
+  { value: "viewer", label: ROLE_LABEL.viewer },
 ];
 
 type Props = {

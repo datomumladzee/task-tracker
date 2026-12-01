@@ -12,6 +12,7 @@
 // "Add people", not "Invite": adding does not send an email.
 
 import Link from "next/link";
+import { Avatar } from "../ui/Avatar";
 import type { Member } from "@/lib/types";
 
 const shades = ["bg-tile-1", "bg-tile-2", "bg-tile-3", "bg-tile-4"];
@@ -35,12 +36,7 @@ export function MemberStack({ projectId, members, canAdd = false }: Props) {
         <span className="flex -space-x-2" aria-hidden="true">
           {shown.map((m) => (
             // ring-page cuts a thin gap in the page colour where circles overlap.
-            <span
-              key={m.user.id}
-              className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold text-white ring-2 ring-page ${shades[m.user.id % shades.length]}`}
-            >
-              {(m.user.full_name.trim() || m.user.email).charAt(0).toUpperCase()}
-            </span>
+            <Avatar key={m.user.id} user={m.user} className={`text-white ring-2 ring-page ${shades[m.user.id % shades.length]}`} />
           ))}
           {rest > 0 && (
             <span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-line px-1.5 text-xs font-semibold text-ink ring-2 ring-page">

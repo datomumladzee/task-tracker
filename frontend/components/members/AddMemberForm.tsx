@@ -13,7 +13,7 @@ import { ErrorText } from "../ui/ErrorText";
 import { Input } from "../ui/Input";
 import { addMember } from "@/lib/endpoints";
 import { errorMessage } from "@/lib/errors";
-import { ROLES, type Member, type ProjectRole } from "@/lib/types";
+import { ROLE_LABEL, ROLES, type Member, type ProjectRole } from "@/lib/types";
 
 export function AddMemberForm({ projectId, onAdded }: { projectId: number; onAdded: (m: Member) => void }) {
   const [email, setEmail] = useState("");
@@ -38,7 +38,7 @@ export function AddMemberForm({ projectId, onAdded }: { projectId: number; onAdd
 
   return (
     <form onSubmit={submit} aria-labelledby="add-member-title" className={`${card} space-y-3 p-5`}>
-      <h2 id="add-member-title" className="font-brand font-semibold text-ink">Add a person</h2>
+      <h2 id="add-member-title" className="font-brand font-semibold text-ink">Add member</h2>
       <p className="text-xs text-muted">They need an account already. Adding does not send an invite.</p>
       <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={LIMITS.email} required />
       <label className="block text-sm">
@@ -48,7 +48,7 @@ export function AddMemberForm({ projectId, onAdded }: { projectId: number; onAdd
           fullWidth
           value={role}
           onChange={(v) => setRole(v as ProjectRole)}
-          options={ROLES.map((r) => ({ value: r, label: r }))}
+          options={ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }))}
         />
       </label>
       <ErrorText message={error} />

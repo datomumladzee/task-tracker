@@ -5,6 +5,7 @@
 // because the backend has no endpoint for changing name or email.
 
 import { TwoFactorSetup } from "@/components/TwoFactorSetup";
+import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { card } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
@@ -51,7 +52,6 @@ export default function SettingsPage() {
 // does exactly what the user menu's Sign out does. It is the outlined
 // button, not red: signing out loses nothing.
 function Account({ user, onSignOut }: { user: User; onSignOut: () => void }) {
-  const initial = (user.full_name.trim() || user.email).charAt(0).toUpperCase();
   const since = new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric" }).format(new Date(user.created_at));
   return (
     <section aria-labelledby="account-title" className={panel}>
@@ -59,9 +59,7 @@ function Account({ user, onSignOut }: { user: User; onSignOut: () => void }) {
       {/* Side by side from 640px; on a phone the button goes under the name. */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-4">
-          <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-lime font-brand text-xl font-semibold text-navy">
-            {initial}
-          </span>
+          <Avatar user={user} size="xl" className="bg-lime font-brand text-navy" />
           <div className="min-w-0">
             <p className="truncate font-brand text-lg font-semibold text-ink" title={user.full_name}>{user.full_name}</p>
             <p className="truncate text-sm text-ink" title={user.email}>{user.email}</p>

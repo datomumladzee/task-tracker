@@ -11,9 +11,9 @@
 // narrows the cards. The overview totals always cover every project.
 
 import { useState } from "react";
-import { NewProjectForm } from "@/components/projects/NewProjectForm";
 import { Overview } from "@/components/projects/Overview";
 import { ProjectCard } from "@/components/projects/ProjectCard";
+import { ProjectForm } from "@/components/projects/ProjectForm";
 import { RoleFilter, type RoleFilterValue } from "@/components/projects/RoleFilter";
 import { Button } from "@/components/ui/Button";
 import { ErrorText } from "@/components/ui/ErrorText";
@@ -100,9 +100,11 @@ export default function ProjectsPage() {
       </div>
 
       {formOpen && (
-        <NewProjectForm
+        <ProjectForm
           onCancel={closeForm}
-          onCreated={() => {
+          // Reload rather than insert the reply, so the order and every role
+          // come from the one endpoint the page already trusts.
+          onDone={() => {
             closeForm();
             reload();
           }}

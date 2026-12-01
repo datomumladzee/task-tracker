@@ -5,6 +5,7 @@
 // in useMenu.
 
 import Link from "next/link";
+import { Avatar } from "./ui/Avatar";
 import { useAuth } from "@/lib/auth";
 import { menuCardClass, menuItemClass, useMenu } from "@/lib/useMenu";
 
@@ -13,8 +14,6 @@ export function UserMenu() {
   const { open, close, wrapRef, buttonRef, menuRef, menuId, onButtonClick, onButtonKeyDown, onMenuKeyDown } = useMenu();
 
   if (!user) return null;
-  const initial = (user.full_name.trim() || user.email).charAt(0).toUpperCase();
-
   return (
     <div ref={wrapRef} className="relative">
       <button
@@ -28,9 +27,9 @@ export function UserMenu() {
         aria-label={`Account menu for ${user.full_name}`}
         // Lime fill with a navy letter: 12.6:1, and the lime circle stands
         // out on the navy bar.
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-lime font-brand text-sm font-semibold text-navy hover:bg-lime-hover"
+        className="group rounded-full"
       >
-        {initial}
+        <Avatar user={user} size="lg" className="bg-lime font-brand text-navy group-hover:bg-lime-hover" />
       </button>
 
       {open && (

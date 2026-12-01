@@ -14,7 +14,7 @@ import { ErrorText } from "../ui/ErrorText";
 import { updateTask } from "@/lib/endpoints";
 import { errorMessage } from "@/lib/errors";
 import { changes, formFrom, type TaskForm } from "@/lib/taskEdit";
-import { PRIORITIES, type Member, type Task } from "@/lib/types";
+import { PRIORITIES, PRIORITY_LABEL, type Member, type Task } from "@/lib/types";
 
 type Props = {
   task: Task;
@@ -107,7 +107,7 @@ export function TaskEditForm({ task, members, canEdit, canAssignAnyone, currentU
             value={form.priority}
             onChange={(v) => set("priority", v as TaskForm["priority"])}
             disabled={!canEdit}
-            options={PRIORITIES.map((p) => ({ value: p, label: p }))}
+            options={PRIORITIES.map((p) => ({ value: p, label: PRIORITY_LABEL[p] }))}
           />
         </label>
       </div>
