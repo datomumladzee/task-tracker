@@ -20,13 +20,14 @@ export function Board({ tasks, canMove, onMoved, onOpen }: Props) {
         const cards = tasks.filter((t) => t.status === column.value).sort((a, b) => a.position - b.position);
         const s = statusStyle[column.value];
         return (
-          // The top border in the status colour is the thin line along the
-          // top edge; being a border, it follows the rounded corners.
-          <section key={column.value} className={`space-y-2 rounded-lg border border-t-[3px] border-line bg-card p-3 ${s.line}`}>
-            <h2 className="flex items-center gap-2 pb-1 text-sm font-semibold text-ink">
-              <StatusIcon status={column.value} className={`h-3.5 w-3.5 ${s.icon}`} />
+          // A lane tinted in the status's light colour, no border: the
+          // column's colour says the status from a distance, the icon on
+          // each card says it up close.
+          <section key={column.value} className={`space-y-2 rounded-xl p-2.5 ${s.bg}`}>
+            <h2 className={`flex items-center gap-2 px-1 pt-0.5 pb-1 font-brand text-[15px] font-semibold ${s.text}`}>
+              <StatusIcon status={column.value} className={`h-4 w-4 ${s.icon}`} />
               {column.label}
-              <span className={`ml-auto rounded-full px-2 py-0.5 text-xs font-semibold ${s.bg} ${s.text}`}>
+              <span className="ml-auto rounded-full bg-card/75 px-2 py-0.5 font-sans text-xs font-semibold">
                 <span className="sr-only">Tasks: </span>
                 {cards.length}
               </span>

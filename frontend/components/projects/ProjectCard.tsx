@@ -7,7 +7,7 @@
 
 import Link from "next/link";
 import { RoleBadge } from "../RoleBadge";
-import { LetterTile, tileShade } from "./LetterTile";
+import { LetterTile } from "./LetterTile";
 import { dueLabel, timeAgo, todayIso, type ProjectStats } from "@/lib/projectStats";
 import { STATUSES, type Project } from "@/lib/types";
 
@@ -25,12 +25,8 @@ export function ProjectCard({ project, stats, currentUserId }: Props) {
       // Hover: navy border, a deeper shadow and, for people who allow
       // motion, a 2px lift. Tailwind v4 lifts with the CSS translate
       // property, not transform, so that is what the transition names.
-      // overflow-hidden keeps the accent strip inside the rounded corners.
-      className="relative flex h-full flex-col gap-4 overflow-hidden rounded-xl border border-line bg-card p-5 pt-6 shadow-sm transition-[translate,box-shadow,border-color] duration-150 hover:border-navy hover:shadow-md motion-safe:hover:-translate-y-0.5"
+      className="relative flex h-full flex-col gap-4 rounded-xl border border-line bg-card p-5 shadow-sm transition-[translate,box-shadow,border-color] duration-150 hover:border-navy hover:shadow-md motion-safe:hover:-translate-y-0.5"
     >
-      {/* A thin strip in the project's own shade, matching its tile, so a
-          project is easy to pick out at a glance. Decoration only. */}
-      <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-[3px] ${tileShade(project.id)}`} />
       <div className="flex items-start gap-3">
         <LetterTile id={project.id} name={project.name} />
         <div className="min-w-0 flex-1">

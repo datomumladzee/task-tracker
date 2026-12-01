@@ -12,35 +12,26 @@
 
 import { STATUSES, type TaskStatus } from "@/lib/types";
 
-// line: the top border of a board column; edge: the left border of a task card.
-export const statusStyle: Record<TaskStatus, { line: string; edge: string; icon: string; text: string; bg: string; fieldBorder: string }> = {
+export const statusStyle: Record<TaskStatus, { icon: string; text: string; bg: string; fieldBorder: string }> = {
   todo: {
-    line: "border-t-status-todo",
-    edge: "border-l-status-todo",
     icon: "text-status-todo",
     text: "text-status-todo-text",
     bg: "bg-status-todo-bg",
     fieldBorder: "border-status-todo/40",
   },
   in_progress: {
-    line: "border-t-status-in-progress",
-    edge: "border-l-status-in-progress",
     icon: "text-status-in-progress",
     text: "text-status-in-progress-text",
     bg: "bg-status-in-progress-bg",
     fieldBorder: "border-status-in-progress/40",
   },
   in_review: {
-    line: "border-t-status-in-review",
-    edge: "border-l-status-in-review",
     icon: "text-status-in-review",
     text: "text-status-in-review-text",
     bg: "bg-status-in-review-bg",
     fieldBorder: "border-status-in-review/40",
   },
   done: {
-    line: "border-t-status-done",
-    edge: "border-l-status-done",
     icon: "text-status-done",
     text: "text-status-done-text",
     bg: "bg-status-done-bg",

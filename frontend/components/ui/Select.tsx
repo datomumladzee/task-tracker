@@ -22,6 +22,10 @@
 // everything outside it.
 //
 // onChange runs only when the value actually changes, like a <select>.
+//
+// iconOnly draws the button as just the chosen option's icon (the board's
+// task cards use it for status). The chosen label is still inside the
+// button as screen-reader text, so it is announced as the combobox's value.
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -48,6 +52,8 @@ type Props = {
   size?: Size;
   // Stretch the button to its container's width.
   fullWidth?: boolean;
+  // Show only the chosen option's icon on the button (see the top).
+  iconOnly?: boolean;
   // Replaces the default colours, border and radius of the button, for a
   // tinted variant such as the status pill on task cards.
   look?: string;
@@ -75,6 +81,7 @@ export function Select({
   title,
   size = "md",
   fullWidth = false,
+  iconOnly = false,
   look,
   id,
 }: Props) {
@@ -272,15 +279,26 @@ export function Select({
         onBlur={(e) => {
           if (!list.current?.contains(e.relatedTarget as Node)) close();
         }}
-        className={`inline-flex items-center text-left font-medium disabled:cursor-not-allowed ${sizes[size]} ${look ?? defaultLook} ${
-          fullWidth ? "w-full" : ""
-        } ${disabled ? "" : "cursor-pointer"}`}
+        className={
+          iconOnly
+            ? // 28px square, a soft grey square on hover and while open. Its
+              // focus ring is the global navy one.
+              `inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-ink/5 aria-expanded:bg-ink/5 disabled:cursor-not-allowed disabled:opacity-60 ${look ?? ""} ${disabled ? "" : "cursor-pointer"}`
+            : `inline-flex items-center text-left font-medium disabled:cursor-not-allowed ${sizes[size]} ${look ?? defaultLook} ${
+                fullWidth ? "w-full" : ""
+              } ${disabled ? "" : "cursor-pointer"}`
+        }
       >
         {selected?.icon}
-        <span title={selected?.label} className={`min-w-0 flex-1 truncate ${selected ? "" : "font-normal text-muted"}`}>{selected?.label ?? placeholder}</span>
-        <svg viewBox="0 0 16 16" className={`h-3.5 w-3.5 shrink-0 opacity-70 transition-transform ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M4 6l4 4 4-4" />
-        </svg>
+        {iconOnly && <span className="sr-only">{selected?.label ?? placeholder}</span>}
+        {!iconOnly && (
+          <>
+            <span title={selected?.label} className={`min-w-0 flex-1 truncate ${selected ? "" : "font-normal text-muted"}`}>{selected?.label ?? placeholder}</span>
+            <svg viewBox="0 0 16 16" className={`h-3.5 w-3.5 shrink-0 opacity-70 transition-transform ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 6l4 4 4-4" />
+            </svg>
+          </>
+        )}
       </button>
 
       {open &&
