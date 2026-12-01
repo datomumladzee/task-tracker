@@ -95,7 +95,7 @@ async def test_assign_a_member(client: AsyncClient, board):
     body = (await client.post(
         board.url,
         json={"title": "assigned", "assignee_id": board.ids["viewer"]},
-        headers=board.h["standard"],
+        headers=board.h["admin"],
     )).json()
 
     assert body["assignee"]["email"] == "viewer@example.com"
@@ -106,7 +106,7 @@ async def test_assigning_an_outsider_is_422(client: AsyncClient, board):
     response = await client.post(
         board.url,
         json={"title": "x", "assignee_id": board.ids["outsider"]},
-        headers=board.h["standard"],
+        headers=board.h["admin"],
     )
     assert response.status_code == 422
 
@@ -269,3 +269,118 @@ async def test_description_over_5000_is_rejected_on_edit(client: AsyncClient, bo
     )
 
     assert response.status_code == 422
+
+
+# ---------------------------------------------------------------------------
+# who may assign: admins anyone, standard members only "me" or "no one"
+# ---------------------------------------------------------------------------
+
+FORBIDDEN = "Only admins can assign tasks to other people"
+
+
+async def _create(client, board, who, **fields):
+    return await client.post(board.url, json={"title": "t", **fields}, headers=board.h[who])
+
+
+async def _assign(client, board, tid, who, assignee_id):
+    return await client.patch(f"{board.url}/{tid}", json={"assignee_id": assignee_id}, headers=board.h[who])
+
+
+async def test_standard_creates_a_task_for_themselves_or_nobody(client: AsyncClient, board):
+    mine = await _create(client, board, "standard", assignee_id=board.ids["standard"])
+    nobody = await _create(client, board, "standard", assignee_id=None)
+
+    assert mine.status_code == 201 and mine.json()["assignee"]["id"] == board.ids["standard"]
+    assert nobody.status_code == 201 and nobody.json()["assignee"] is None
+
+
+async def test_standard_cannot_create_a_task_for_someone_else(client: AsyncClient, board):
+    response = await _create(client, board, "standard", assignee_id=board.ids["admin"])
+
+    assert response.status_code == 403
+    assert response.json()["detail"] == FORBIDDEN
+
+
+async def test_standard_takes_an_unassigned_task_and_gives_it_back(client: AsyncClient, board):
+    tid = board.tasks["a"]["id"]
+
+    taken = await _assign(client, board, tid, "standard", board.ids["standard"])
+    given_back = await _assign(client, board, tid, "standard", None)
+
+    assert taken.status_code == 200 and taken.json()["assignee"]["id"] == board.ids["standard"]
+    assert given_back.status_code == 200 and given_back.json()["assignee"] is None
+
+
+async def test_standard_cannot_give_an_unassigned_task_to_someone_else(client: AsyncClient, board):
+    response = await _assign(client, board, board.tasks["a"]["id"], "standard", board.ids["viewer"])
+
+    assert response.status_code == 403
+
+
+async def test_standard_cannot_take_or_clear_someone_elses_task(client: AsyncClient, board):
+    tid = board.tasks["a"]["id"]
+    await _assign(client, board, tid, "admin", board.ids["admin"])
+
+    take = await _assign(client, board, tid, "standard", board.ids["standard"])
+    clear = await _assign(client, board, tid, "standard", None)
+    task = (await client.get(f"{board.url}/{tid}", headers=board.h["admin"])).json()
+
+    assert [take.status_code, clear.status_code] == [403, 403]
+    assert task["assignee"]["id"] == board.ids["admin"]
+
+
+async def test_standard_cannot_pass_their_own_task_to_someone_else(client: AsyncClient, board):
+    tid = board.tasks["a"]["id"]
+    await _assign(client, board, tid, "standard", board.ids["standard"])
+
+    response = await _assign(client, board, tid, "standard", board.ids["admin"])
+
+    assert response.status_code == 403
+
+
+async def test_standard_still_edits_someone_elses_task_when_the_assignee_is_unchanged(client: AsyncClient, board):
+    """The task panel sends only what changed, but a client that sends the
+    same assignee back with other edits must not be refused for it."""
+    tid = board.tasks["a"]["id"]
+    await _assign(client, board, tid, "admin", board.ids["admin"])
+
+    response = await client.patch(
+        f"{board.url}/{tid}",
+        json={"title": "renamed", "priority": "high", "assignee_id": board.ids["admin"]},
+        headers=board.h["standard"],
+    )
+
+    assert response.status_code == 200
+    assert response.json()["title"] == "renamed"
+    assert response.json()["assignee"]["id"] == board.ids["admin"]
+
+
+async def test_admin_assigns_and_reassigns_anyone(client: AsyncClient, board):
+    tid = board.tasks["a"]["id"]
+
+    first = await _assign(client, board, tid, "admin", board.ids["standard"])
+    second = await _assign(client, board, tid, "admin", board.ids["viewer"])
+    cleared = await _assign(client, board, tid, "admin", None)
+    created = await _create(client, board, "admin", assignee_id=board.ids["standard"])
+
+    assert [first.status_code, second.status_code, cleared.status_code, created.status_code] == [200, 200, 200, 201]
+
+
+async def test_a_refused_assignment_changes_nothing(client: AsyncClient, board):
+    tid = board.tasks["a"]["id"]
+
+    response = await client.patch(
+        f"{board.url}/{tid}", json={"title": "should not stick", "assignee_id": board.ids["admin"]}, headers=board.h["standard"]
+    )
+    task = (await client.get(f"{board.url}/{tid}", headers=board.h["admin"])).json()
+
+    assert response.status_code == 403
+    assert task["title"] == "a" and task["assignee"] is None
+
+
+async def test_the_assign_rule_runs_before_the_membership_check(client: AsyncClient, board):
+    """A standard member asking for an outsider hears 403, not the 422 that
+    would tell them whether that person is in the project."""
+    response = await _create(client, board, "standard", assignee_id=board.ids["outsider"])
+
+    assert response.status_code == 403

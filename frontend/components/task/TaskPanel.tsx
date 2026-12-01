@@ -38,7 +38,15 @@ export function TaskPanel({ task, role, members, currentUserId, onSaved, onDelet
           <button type="button" onClick={onClose} className="text-sm text-muted hover:text-navy">Close</button>
         </div>
         {/* key: a different task gets a fresh form, not the last one's edits. */}
-        <TaskEditForm key={task.id} task={task} members={members} canEdit={can.editTask(role)} onSaved={onSaved} />
+        <TaskEditForm
+          key={task.id}
+          task={task}
+          members={members}
+          canEdit={can.editTask(role)}
+          canAssignAnyone={can.assignAnyone(role)}
+          currentUserId={currentUserId}
+          onSaved={onSaved}
+        />
         <Comments key={`c${task.id}`} task={task} role={role} currentUserId={currentUserId} />
         {can.deleteTask(role) && <DeleteTaskButton task={task} onDeleted={onDeleted} />}
       </aside>

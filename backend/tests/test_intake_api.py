@@ -439,3 +439,41 @@ async def test_confirm_accepts_a_description_of_exactly_5000(client: AsyncClient
 
     assert response.status_code == 201
     assert len(response.json()["description"]) == 5000
+
+
+# ---------------------------------------------------------------------------
+# the assigning rule applies to confirm too
+# ---------------------------------------------------------------------------
+
+
+async def _standard_in_mobile(client, team):
+    """outsider@example.com, added to Mobile as a standard member."""
+    await client.post(
+        f"/projects/{team.projects['Mobile']}/members",
+        json={"email": "outsider@example.com", "role": "standard"},
+        headers=team.h["me"],
+    )
+
+
+async def test_standard_confirms_a_task_assigned_to_themselves(client: AsyncClient, team, model):
+    await _standard_in_mobile(client, team)
+    model.next = _draft(project_ref="Mobile", assignee_ref="me")
+    draft_id = (await _parse(client, team, who="outsider")).json()["draft_id"]
+
+    response = await _confirm(client, team, draft_id, who="outsider")
+
+    assert response.status_code == 201
+    assert response.json()["assignee"]["id"] == team.ids["outsider"]
+
+
+async def test_standard_cannot_confirm_a_task_for_someone_else(client: AsyncClient, team, model):
+    await _standard_in_mobile(client, team)
+    model.next = _draft(project_ref="Mobile", assignee_ref="me")
+    draft_id = (await _parse(client, team, who="outsider")).json()["draft_id"]
+
+    refused = await _confirm(client, team, draft_id, who="outsider", assignee_id=team.ids["me"])
+    tasks = (await client.get(f"/projects/{team.projects['Mobile']}/tasks", headers=team.h["me"])).json()
+
+    assert refused.status_code == 403
+    assert refused.json()["detail"] == "Only admins can assign tasks to other people"
+    assert tasks == []

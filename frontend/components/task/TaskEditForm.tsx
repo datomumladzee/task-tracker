@@ -7,6 +7,7 @@ import { CharCount } from "../ui/CharCount";
 import { LIMITS } from "@/lib/limits";
 import { fieldClass } from "../ui/field";
 import { Select } from "../ui/Select";
+import { ASSIGN_LIMIT_NOTE } from "@/lib/permissions";
 import { useState } from "react";
 import { Button } from "../ui/Button";
 import { ErrorText } from "../ui/ErrorText";
@@ -20,18 +21,43 @@ type Props = {
   members: Member[];
   canEdit: boolean;
   onSaved: (task: Task) => void;
+  // Admins pick anyone. Others pick only themselves or nobody, and see the
+  // field locked while the task is someone else's (see can.assignAnyone).
+  canAssignAnyone: boolean;
+  currentUserId: number;
 };
 
 // The app-wide field look (ui/field.ts), at the panel size.
 const fieldStyle = fieldClass("md");
 
-export function TaskEditForm({ task, members, canEdit, onSaved }: Props) {
+export function TaskEditForm({ task, members, canEdit, canAssignAnyone, currentUserId, onSaved }: Props) {
   const [form, setForm] = useState<TaskForm>(() => formFrom(task));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
 
   const body = changes(task, form);
+
+  // The saved assignee decides the lock, not the form: what matters is whose
+  // task it is on the server.
+  const othersTask = task.assignee !== null && task.assignee.id !== currentUserId;
+  const assigneeLocked = !canAssignAnyone && othersTask;
+  const me = members.find((m) => m.user.id === currentUserId);
+  const assigneeOptions = canAssignAnyone
+    ? [
+        { value: "", label: "Unassigned" },
+        ...members.map((m) => ({ value: String(m.user.id), label: m.user.full_name })),
+        // Someone who left the project can still be the assignee. Keep
+        // them selectable, or the dropdown would silently show the
+        // wrong person.
+        ...(task.assignee && !members.some((m) => m.user.id === task.assignee!.id)
+          ? [{ value: String(task.assignee.id), label: `${task.assignee.full_name} (not a member)` }]
+          : []),
+      ]
+    : assigneeLocked
+      ? // Locked: only the current assignee, so the field shows who has it.
+        [{ value: String(task.assignee!.id), label: task.assignee!.full_name }]
+      : [{ value: "", label: "Unassigned" }, ...(me ? [{ value: String(me.user.id), label: `${me.user.full_name} (you)` }] : [])];
   const dirty = Object.keys(body).length > 0;
 
   function set<K extends keyof TaskForm>(key: K, value: TaskForm[K]) {
@@ -92,18 +118,10 @@ export function TaskEditForm({ task, members, canEdit, onSaved }: Props) {
           fullWidth
           value={form.assignee_id}
           onChange={(v) => set("assignee_id", v)}
-          disabled={!canEdit}
-          options={[
-            { value: "", label: "Unassigned" },
-            ...members.map((m) => ({ value: String(m.user.id), label: m.user.full_name })),
-            // Someone who left the project can still be the assignee. Keep
-            // them selectable, or the dropdown would silently show the
-            // wrong person.
-            ...(task.assignee && !members.some((m) => m.user.id === task.assignee!.id)
-              ? [{ value: String(task.assignee.id), label: `${task.assignee.full_name} (not a member)` }]
-              : []),
-          ]}
+          disabled={!canEdit || assigneeLocked}
+          options={assigneeOptions}
         />
+        {canEdit && assigneeLocked && <span className="mt-1 block text-xs text-muted">{ASSIGN_LIMIT_NOTE}</span>}
       </label>
       <ErrorText message={error} />
       {canEdit && (

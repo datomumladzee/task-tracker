@@ -166,6 +166,10 @@ async def confirm_draft(
         else:
             raise DraftNotReady("assignee", assignee)
 
+    # The same assigning rule as POST /tasks: a standard member may only
+    # assign the task to themselves or leave it unassigned.
+    tasks_service.check_assignment(membership.role, user_id, None, assignee_id)
+
     # --- the rest, edits winning over the draft ------------------------------
     def pick(edit, from_draft):
         return from_draft if isinstance(edit, Unset) else edit

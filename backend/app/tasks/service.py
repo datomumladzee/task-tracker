@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.unset import UNSET, Unset
-from app.projects.models import ProjectMember
+from app.projects.models import ProjectMember, ProjectRole
 from app.tasks.models import Comment, Task, TaskPriority, TaskStatus
 from app.tasks.position import needs_rebalance, position_at_end, position_between, rebalance
 from app.users.models import User
@@ -31,6 +31,32 @@ class AssigneeInactive(AssigneeNotMember):
     cannot log in will never get done. A subclass, so any caller that only
     knows AssigneeNotMember still refuses the request.
     """
+
+
+class AssignForbidden(Exception):
+    """A standard member tried to give a task to someone else.
+
+    Admins assign anyone. Everyone else may only move a task between "me"
+    and "no one": take an unassigned task, or give back their own. A task
+    already assigned to someone else is not theirs to take or to clear,
+    since clearing it would be the first half of taking it.
+    """
+
+
+ASSIGN_FORBIDDEN_MESSAGE = "Only admins can assign tasks to other people"
+
+
+def check_assignment(role: ProjectRole, actor_id: int, current: int | None, new: int | None) -> None:
+    """Raise AssignForbidden unless this role may change the assignee from
+    current to new. current is None for a new task.
+
+    Only a real change is checked, so a standard member can still save other
+    edits to a task someone else is assigned to.
+    """
+    if role == ProjectRole.ADMIN or new == current:
+        return
+    if current not in (None, actor_id) or new not in (None, actor_id):
+        raise AssignForbidden
 
 
 async def _assignee_or_raise(

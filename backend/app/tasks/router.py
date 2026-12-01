@@ -52,6 +52,11 @@ def _unprocessable(detail: str) -> HTTPException:
     )
 
 
+def _assign_forbidden() -> HTTPException:
+    """403: the caller's role may not give the task to that person."""
+    return HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=service.ASSIGN_FORBIDDEN_MESSAGE)
+
+
 def _assignee_refused(e: service.AssigneeNotMember) -> HTTPException:
     """422 either way: the request is well formed, the person is not usable.
     Two messages, because "disabled" and "not in this project" have different
@@ -67,6 +72,10 @@ async def create_task(
     member: ProjectMember = Depends(standard),
     db: AsyncSession = Depends(get_db),
 ) -> Task:
+    try:
+        service.check_assignment(member.role, member.user_id, None, data.assignee_id)
+    except service.AssignForbidden:
+        raise _assign_forbidden() from None
     try:
         return await service.create_task(
             db,
@@ -109,8 +118,14 @@ async def update_task(
 ) -> Task:
     """Edit a task. Status is not editable here, /move handles that."""
     task = await _task_or_404(db, member.project_id, task_id)
+    changes = data.model_dump(exclude_unset=True)
+    if "assignee_id" in changes:
+        try:
+            service.check_assignment(member.role, member.user_id, task.assignee_id, changes["assignee_id"])
+        except service.AssignForbidden:
+            raise _assign_forbidden() from None
     try:
-        return await service.update_task(db, task, **data.model_dump(exclude_unset=True))
+        return await service.update_task(db, task, **changes)
     except service.AssigneeNotMember as e:
         raise _assignee_refused(e) from None
 

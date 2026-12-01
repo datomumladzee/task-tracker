@@ -39,4 +39,14 @@ export const can = {
   manageMembers: (role?: ProjectRole | null) => atLeast(role, "admin"),
   // DELETE /members/{your own id}: any member may leave.
   leave: (role?: ProjectRole | null) => role != null,
+
+  // Assigning (POST and PATCH /tasks, intake confirm): admins give a task to
+  // anyone. Everyone else only moves a task between themselves and nobody,
+  // and cannot change it at all while it is someone else's. The backend's
+  // tasks.service.check_assignment is the real check.
+  assignAnyone: (role?: ProjectRole | null) => atLeast(role, "admin"),
 };
+
+// Shown wherever a standard member meets that limit. The same words as the
+// backend's 403.
+export const ASSIGN_LIMIT_NOTE = "Only admins can assign tasks to other people.";

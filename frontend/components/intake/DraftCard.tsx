@@ -10,6 +10,8 @@ import { fieldClass } from "../ui/field";
 import { useEffect, useState } from "react";
 import { AiBadge } from "../AiBadge";
 import { AssigneeChoice } from "./AssigneeChoice";
+import { useAuth } from "@/lib/auth";
+import { ASSIGN_LIMIT_NOTE, can } from "@/lib/permissions";
 import { StatusIcon, statusStyle } from "../status/Status";
 import { Select } from "../ui/Select";
 import { ProjectChoice } from "./ProjectChoice";
@@ -63,7 +65,18 @@ export function DraftCard({ parsed, projects, onCreated, onReparse, onDiscard }:
   const [busy, setBusy] = useState(false);
 
   const projectId = chosenProjectId({ ...parsed, project: projectRes }, answers);
-  const ready = isReady({ ...parsed, project: projectRes }, assigneeRes.outcome, answers);
+
+  // Who may be picked in the chosen project. A standard member may only
+  // assign themselves or nobody (can.assignAnyone), so for them the resolver's
+  // answer is narrowed before it is shown or checked: a match on someone else
+  // becomes a question, and an ambiguous list keeps only "you". Without this
+  // Confirm would only find out from the server's 403.
+  const { user } = useAuth();
+  const role = projects.find((p) => p.id === projectId)?.role;
+  const onlyMe = projectId !== null && !can.assignAnyone(role) && user ? user.id : null;
+  const shownAssignee = onlyMe === null ? assigneeRes : narrowToMe(assigneeRes, onlyMe);
+
+  const ready = isReady({ ...parsed, project: projectRes }, shownAssignee.outcome, answers);
 
   // Members of the chosen project, for the assignee dropdown. Keyed by
   // project id, so a reply for a project the user already left is ignored.
@@ -83,9 +96,9 @@ export function DraftCard({ parsed, projects, onCreated, onReparse, onDiscard }:
   // though the stored resolution keeps its original outcome.
   const projectOpen = projectId === null ? projectRes.outcome : null;
   const assigneeOpen =
-    answers.assigneeId === undefined && ["ambiguous", "unknown"].includes(assigneeRes.outcome)
-      ? assigneeRes.outcome
-      : assigneeRes.outcome === "waiting" && projectId === null
+    answers.assigneeId === undefined && ["ambiguous", "unknown"].includes(shownAssignee.outcome)
+      ? shownAssignee.outcome
+      : shownAssignee.outcome === "waiting" && projectId === null
         ? "waiting"
         : null;
 
@@ -250,8 +263,8 @@ export function DraftCard({ parsed, projects, onCreated, onReparse, onDiscard }:
 
         <ProjectChoice resolution={projectRes} projects={projects} value={projectId} onPick={pickProject} />
         <AssigneeChoice
-          resolution={assigneeRes}
-          members={memberList}
+          resolution={shownAssignee}
+          members={memberList && onlyMe !== null ? memberList.filter((m) => m.user.id === onlyMe) : memberList}
           projectChosen={projectId !== null}
           answer={answers.assigneeId}
           onPick={(id) => setAnswers((a) => ({ ...a, assigneeId: id }))}
@@ -276,4 +289,19 @@ export function DraftCard({ parsed, projects, onCreated, onReparse, onDiscard }:
       {!ready && <p className="text-xs text-muted">Answer the questions above to enable Confirm.</p>}
     </div>
   );
+}
+
+// The resolver's assignee answer, as a member who may only pick themselves
+// should see it. A match on themselves or nobody stays as it is.
+function narrowToMe(res: Resolution, me: number): Resolution {
+  if (res.outcome === "resolved" && res.id !== null && res.id !== me) {
+    return { ...res, outcome: "unknown", id: null, candidates: [], question: `${ASSIGN_LIMIT_NOTE} Assign it to yourself or leave it unassigned?` };
+  }
+  if (res.outcome === "ambiguous") {
+    const candidates = res.candidates.filter((c) => c.id === me);
+    return candidates.length > 0
+      ? { ...res, candidates }
+      : { ...res, outcome: "unknown", candidates: [], question: `${ASSIGN_LIMIT_NOTE} Assign it to yourself or leave it unassigned?` };
+  }
+  return res;
 }
