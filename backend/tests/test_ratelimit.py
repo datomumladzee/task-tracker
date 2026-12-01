@@ -92,3 +92,46 @@ def test_clear_forgets_everyone():
     limiter.clear()
 
     assert limiter.hit("u") is None
+
+
+def test_refund_takes_back_the_last_hit():
+    """Sign-in records an attempt up front and refunds it on success."""
+    limiter, _ = _limiter(limit=2)
+    limiter.hit("u")
+    limiter.hit("u")
+
+    limiter.refund("u")
+
+    assert limiter.hit("u") is None
+    assert limiter.hit("u") is not None
+
+
+def test_refund_of_an_unknown_key_does_nothing():
+    limiter, _ = _limiter(limit=1)
+
+    limiter.refund("nobody")
+
+    assert limiter.hit("nobody") is None
+
+
+def test_forget_drops_one_key_only():
+    limiter, _ = _limiter(limit=1)
+    limiter.hit("a")
+    limiter.hit("b")
+
+    limiter.forget("a")
+
+    assert limiter.hit("a") is None
+    assert limiter.hit("b") is not None
+
+
+def test_stale_keys_are_swept():
+    """A million made-up emails must not stay in memory forever."""
+    limiter, clock = _limiter(limit=1, window=60)
+    for i in range(999):
+        limiter.hit(f"spray-{i}")
+
+    clock.now += 61
+    limiter.hit("fresh")  # the 1000th key starts a sweep
+
+    assert len(limiter._hits) == 1

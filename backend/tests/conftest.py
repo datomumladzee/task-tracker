@@ -4,6 +4,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
+from app.auth import limits as auth_limits
 from app.core.config import settings
 from app.core.db import Base, get_db
 from app.main import app
@@ -162,3 +163,14 @@ def auth_headers(register, login):
         return {"Authorization": f"Bearer {token}"}
 
     return _auth_headers
+
+
+@pytest.fixture(autouse=True)
+def _fresh_auth_limits():
+    """The sign-in limits live in memory for the whole process, so each test
+    starts with none of the previous test's attempts counted."""
+    for limiter in auth_limits.ALL:
+        limiter.clear()
+    yield
+    for limiter in auth_limits.ALL:
+        limiter.clear()

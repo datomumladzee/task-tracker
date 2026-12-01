@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth import limits
 from app.core.db import get_db
 from app.core.deps import get_current_user
 from app.core.security import create_access_token, decode_token
@@ -31,7 +32,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
     response_model=UserRead,
     status_code=status.HTTP_201_CREATED,
 )
-async def register(data: UserCreate, db: AsyncSession = Depends(get_db)) -> UserRead:
+async def register(data: UserCreate, request: Request, db: AsyncSession = Depends(get_db)) -> UserRead:
     """Create an account.
 
     response_model=UserRead is what strips hashed_password from the User the
@@ -39,6 +40,11 @@ async def register(data: UserCreate, db: AsyncSession = Depends(get_db)) -> User
 
     201 rather than 200, because a new resource exists afterwards.
     """
+    # Every attempt counts: this slows scripted sign-ups, and slows using the
+    # 409 below to check which addresses are registered.
+    wait = limits.register_limiter.hit(limits.client_ip(request))
+    if wait is not None:
+        raise limits.too_many(wait, "sign-up attempts")
     try:
         return await service.create_user(db, data)
     except service.EmailAlreadyExists:
@@ -56,8 +62,20 @@ async def register(data: UserCreate, db: AsyncSession = Depends(get_db)) -> User
 
 
 @router.post("/login", response_model=LoginResponse)
-async def login(data: LoginRequest, db: AsyncSession = Depends(get_db)) -> LoginResponse:
+async def login(data: LoginRequest, request: Request, db: AsyncSession = Depends(get_db)) -> LoginResponse:
     """Exchange an email and password for a token."""
+    # Both limits before any lookup, so a blocked answer is the same, and as
+    # fast, whether or not the email exists. See app/auth/limits.py.
+    email = data.email.lower()
+    ip_key = (email, limits.client_ip(request))
+    wait = limits.login_ip_limiter.hit(ip_key)
+    if wait is not None:
+        raise limits.too_many(wait, "sign-in attempts")
+    wait = limits.login_email_limiter.hit(email)
+    if wait is not None:
+        limits.login_ip_limiter.refund(ip_key)
+        raise limits.too_many(wait, "sign-in attempts")
+
     user = await service.authenticate_user(db, data.email, data.password)
 
     if user is None:
@@ -71,6 +89,10 @@ async def login(data: LoginRequest, db: AsyncSession = Depends(get_db)) -> Login
             # "you are not logged in" apart from "you may not do that".
             headers={"WWW-Authenticate": "Bearer"},
         )
+
+    # The password was right, so this was not a failed guess.
+    limits.login_ip_limiter.forget(ip_key)
+    limits.login_email_limiter.refund(email)
 
     if not user.is_active:
         # Deliberately distinct from the 401 above, and it does confirm the
@@ -164,9 +186,14 @@ async def totp_disable(
 
     Returns the updated user, so a client sees totp_enabled turn false.
     """
+    # Stops a stolen session from guessing its way to removing the second factor.
+    wait = limits.totp_disable_limiter.hit(user.id)
+    if wait is not None:
+        raise limits.too_many(wait, "wrong attempts")
     try:
         ok = await service.disable_totp(db, user, data.password, data.code)
     except service.TotpNotEnabled:
+        limits.totp_disable_limiter.refund(user.id)
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Two-factor authentication is not enabled",
@@ -181,6 +208,7 @@ async def totp_disable(
             detail="Wrong password or code",
         )
 
+    limits.totp_disable_limiter.forget(user.id)
     return user
 
 
@@ -204,6 +232,22 @@ async def totp_login(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+    # Five wrong codes and this pending token is dead, with the same answer
+    # as an expired one: the user signs in again for a new token.
+    wait = limits.totp_token_limiter.hit(data.pending_token)
+    if wait is not None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired session, sign in again",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    # Also per user, since anyone with the password can get a new token. Only
+    # someone who already knows the password can trigger this one.
+    wait = limits.totp_user_limiter.hit(int(subject))
+    if wait is not None:
+        limits.totp_token_limiter.refund(data.pending_token)
+        raise limits.too_many(wait, "wrong codes")
+
     user = await service.get_user_by_id(db, int(subject))
 
     # Re-checked rather than trusted from step one. The five minute window is
@@ -223,6 +267,7 @@ async def totp_login(
             detail="Invalid code",
         )
 
+    limits.totp_user_limiter.forget(user.id)
     return LoginResponse(
         mfa_required=False,
         access_token=create_access_token(user.id),

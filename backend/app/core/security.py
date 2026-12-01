@@ -1,3 +1,4 @@
+import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Literal
 
@@ -82,6 +83,10 @@ def create_access_token(
         # time and expire at the wrong moment.
         "exp": now + timedelta(minutes=expires_minutes),
         "iat": now,
+        # A random id, so two tokens issued in the same second still differ.
+        # The 2FA step counts wrong codes per pending token (app/auth/limits.py),
+        # and identical tokens would share one count.
+        "jti": secrets.token_hex(8),
     }
     return jwt.encode(payload, settings.secret_key, algorithm=ALGORITHM)
 

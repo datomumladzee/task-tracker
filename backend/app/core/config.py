@@ -39,6 +39,20 @@ class Settings(BaseSettings):
     # everyone on this server, so one person cannot be allowed to spend it all.
     intake_parse_limit_per_minute: int = 10
 
+    # Sign-in guessing limits, see app/auth/limits.py. Failures only, except
+    # register, which counts every attempt.
+    login_ip_limit: int = 10  # per email and IP
+    login_ip_window_minutes: int = 15
+    login_email_limit: int = 50  # per email, from all IPs
+    login_email_window_minutes: int = 60
+    totp_token_limit: int = 5  # per pending token, then it is dead
+    totp_user_limit: int = 10  # per user, across pending tokens
+    totp_user_window_minutes: int = 60
+    totp_disable_limit: int = 5  # per user
+    totp_disable_window_minutes: int = 15
+    register_limit: int = 5  # per IP
+    register_window_minutes: int = 60
+
     # env_file is only used outside Docker. Compose injects real env vars,
     # which take priority. extra="ignore" skips unrelated ones.
 
