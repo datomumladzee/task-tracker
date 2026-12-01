@@ -107,7 +107,7 @@ export default function ProjectPage() {
           <Breadcrumb trail={[{ label: "Projects", href: "/projects" }]} current={project.name} badge={<RoleBadge role={role} />} />
         </div>
         <div className="ml-auto flex items-center gap-3">
-          <MemberStack projectId={projectId} members={members} />
+          <MemberStack projectId={projectId} members={members} canAdd={can.manageMembers(role)} />
           {/* Edit and delete share one admin rule today; the menu shows if
               either is allowed and each item checks its own. */}
           {(can.editProject(role) || can.deleteProject(role)) && (
