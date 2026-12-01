@@ -5,10 +5,13 @@ import { RequireAuth } from "@/components/RequireAuth";
 // it needs a login and gets the sidebar and top bar, without repeating either
 // per page. AppShell is a client component because the sidebar's collapsed
 // state lives in the browser; this layout stays a server component.
+//
+// The shell sits outside the auth check, so it shows at once while the
+// stored token is checked; only the page content waits.
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <RequireAuth>
-      <AppShell>{children}</AppShell>
-    </RequireAuth>
+    <AppShell>
+      <RequireAuth>{children}</RequireAuth>
+    </AppShell>
   );
 }

@@ -1,13 +1,14 @@
 "use client";
 
-// Wraps pages that need a login. Logged out: send to /login. Still checking
-// the stored token: show a placeholder rather than flashing the page.
+// Wraps page content that needs a login. Logged out: send to /login. Still
+// checking the stored token: show a skeleton rather than flashing the page.
 //
 // This is convenience, not security. The backend checks the token on every
 // request, so skipping this wrapper would only show empty pages and 401s.
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { PageSkeleton } from "./PageSkeleton";
 import { loginPath, useAuth } from "@/lib/auth";
 
 export function RequireAuth({ children }: { children: React.ReactNode }) {
@@ -24,6 +25,6 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
     router.replace(signedOutOnPurpose ? "/login" : loginPath(here));
   }, [status, signedOutOnPurpose, router]);
 
-  if (status !== "in") return <p className="p-8 text-sm text-muted">Loading...</p>;
+  if (status !== "in") return <PageSkeleton />;
   return <>{children}</>;
 }

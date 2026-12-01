@@ -13,7 +13,8 @@ export function UserMenu() {
   const { user, signOut } = useAuth();
   const { open, close, wrapRef, buttonRef, menuRef, menuId, onButtonClick, onButtonKeyDown, onMenuKeyDown } = useMenu();
 
-  if (!user) return null;
+  // Same size as the avatar, so the top bar does not shift when it arrives.
+  if (!user) return <span aria-hidden="true" className="block h-9 w-9 rounded-full bg-white/15" />;
   return (
     <div ref={wrapRef} className="relative">
       <button

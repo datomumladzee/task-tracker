@@ -7,13 +7,14 @@ import { Logo } from "./Logo";
 // Children render on a dark surface, so they use the *-on-dark tokens and
 // tone="dark" on Input and ErrorText.
 
-type Props = {
-  title: string;
-  subtitle?: string;
-  children: React.ReactNode;
-};
+// loading: the same card with placeholder bars, shown while the stored token
+// is checked, so a signed-in visitor never sees the form flash before the
+// redirect.
+type Props =
+  | { title: string; subtitle?: string; children: React.ReactNode; loading?: false }
+  | { loading: true; title?: undefined; subtitle?: undefined; children?: undefined };
 
-export function AuthCard({ title, subtitle, children }: Props) {
+export function AuthCard({ title, subtitle, children, loading }: Props) {
   return (
     // min-h-dvh, not min-h-screen: on phones the browser bar changes the
     // height, and dvh follows it. px-4 is the 16px margin below 640px.
@@ -24,12 +25,26 @@ export function AuthCard({ title, subtitle, children }: Props) {
         <div className="flex justify-center">
           <Logo />
         </div>
-        {/* Logo and title centred; the form below stays left-aligned. */}
-        <div className="space-y-1 text-center">
-          <h1 className="font-brand text-2xl font-semibold">{title}</h1>
-          {subtitle && <p className="text-sm text-muted-on-dark">{subtitle}</p>}
-        </div>
-        {children}
+        {loading ? (
+          <>
+            <p role="status" className="sr-only">Loading</p>
+            <div className="space-y-5" aria-hidden="true">
+              <div className="mx-auto h-8 w-28 rounded-lg bg-white/10 motion-safe:animate-pulse" />
+              <div className="h-[46px] rounded-lg bg-white/10 motion-safe:animate-pulse" />
+              <div className="h-[46px] rounded-lg bg-white/10 motion-safe:animate-pulse" />
+              <div className="h-[46px] rounded-lg bg-white/5" />
+            </div>
+          </>
+        ) : (
+          <>
+            {/* Logo and title centred; the form below stays left-aligned. */}
+            <div className="space-y-1 text-center">
+              <h1 className="font-brand text-2xl font-semibold">{title}</h1>
+              {subtitle && <p className="text-sm text-muted-on-dark">{subtitle}</p>}
+            </div>
+            {children}
+          </>
+        )}
       </div>
     </main>
   );

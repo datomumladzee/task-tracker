@@ -94,6 +94,9 @@ export default function LoginPage() {
     setError(null);
   }
 
+  // Still checking a stored token, or signed in and about to leave.
+  if (status !== "out") return <AuthCard loading />;
+
   if (pendingToken) {
     return (
       <AuthCard title="Two-factor code" subtitle="Enter the 6-digit code from your authenticator app.">

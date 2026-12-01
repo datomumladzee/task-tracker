@@ -4,7 +4,7 @@
 // login reply always carries an access token here.
 
 import { LIMITS } from "@/lib/limits";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthCard } from "@/components/AuthCard";
@@ -17,7 +17,7 @@ import { errorMessage } from "@/lib/errors";
 import { checkEmail, checkName, checkNewPassword, useFieldErrors } from "@/lib/validation";
 
 export default function RegisterPage() {
-  const { signIn } = useAuth();
+  const { status, signIn } = useAuth();
   const router = useRouter();
 
   const [fullName, setFullName] = useState("");
@@ -26,6 +26,11 @@ export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const { errors, validateAll, recheck } = useFieldErrors<"fullName" | "email" | "password">();
+
+  // Already signed in: this page has nothing to offer.
+  useEffect(() => {
+    if (status === "in") router.replace("/projects");
+  }, [status, router]);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -47,6 +52,8 @@ export default function RegisterPage() {
       setBusy(false);
     }
   }
+
+  if (status !== "out") return <AuthCard loading />;
 
   return (
     <AuthCard title="Sign up">
