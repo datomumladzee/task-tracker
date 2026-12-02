@@ -16,6 +16,19 @@ from app.tasks.models import TaskPriority, TaskStatus
 # whether it was considered.
 
 
+def _capitalize_first(title: str) -> str:
+    """The model often writes titles in lowercase, as the user typed them.
+    Board tasks start with a capital letter, so the draft does too. Only the
+    first character changes: "fix iOS login" becomes "Fix iOS login".
+
+    A first word that already has a capital inside it is a name written that
+    way on purpose ("iOS", "macOS", "eBay"), so it is left alone."""
+    first_word = title.split(" ", 1)[0]
+    if any(c.isupper() for c in first_word[1:]):
+        return title
+    return title[:1].upper() + title[1:]
+
+
 class TaskDraft(BaseModel):
     """A task proposed by the model. Not saved, not trusted yet.
 
@@ -30,6 +43,12 @@ class TaskDraft(BaseModel):
         max_length=200,
         description="Short imperative task title, without the date, priority or assignee.",
     )
+
+    @field_validator("title")
+    @classmethod
+    def _title_starts_capitalized(cls, value: str) -> str:
+        return _capitalize_first(value)
+
     description: str | None = Field(
         description="Extra detail the user gave beyond the title, or null.",
     )

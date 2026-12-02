@@ -271,3 +271,38 @@ def test_every_known_timezone_works(frozen):
     assert len(zones) > 400
     for name in zones:
         parser.today_in(name)
+
+
+# ---------------------------------------------------------------------------
+# the drafted title starts with a capital letter, like tasks on the board
+# ---------------------------------------------------------------------------
+
+
+def _draft_with_title(title: str) -> TaskDraft:
+    return TaskDraft.model_validate(
+        {"title": title, "description": None, "due_date": None, "priority": None,
+         "status": None, "project_ref": None, "assignee_ref": None}
+    )
+
+
+@pytest.mark.parametrize(
+    ("model_wrote", "draft_title"),
+    [
+        ("fix the checkout bug", "Fix the checkout bug"),
+        ("Fix the checkout bug", "Fix the checkout bug"),
+        ("fix iOS login", "Fix iOS login"),
+        ("iOS login crash", "iOS login crash"),
+        ("macOS build fails", "macOS build fails"),
+        ("x", "X"),
+        ("2FA setup screen", "2FA setup screen"),
+    ],
+)
+def test_draft_title_starts_with_a_capital(model_wrote, draft_title):
+    assert _draft_with_title(model_wrote).title == draft_title
+
+
+def test_capital_rule_does_not_change_the_schema_sent_to_the_model():
+    """A validator, not a schema change: Gemini is asked for the same JSON."""
+    schema = TaskDraft.model_json_schema()
+    assert schema["properties"]["title"]["maxLength"] == 200
+    assert "pattern" not in schema["properties"]["title"]
