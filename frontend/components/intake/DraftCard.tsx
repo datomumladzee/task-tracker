@@ -218,14 +218,11 @@ export function DraftCard({ parsed, projects, onCreated, onReparse, onDiscard }:
           <Select
             aria-label="Priority"
             fullWidth
-            value={priority ?? ""}
-            // "" is the draft's own null. Confirm rejects an explicit null
-            // priority, so choosing it removes the edit instead.
-            onChange={(v) => edit("priority", (v || undefined) as DraftEdits["priority"], draft.priority)}
-            options={[
-              ...(draft.priority === null ? [{ value: "", label: "Not said (medium)" }] : []),
-              ...PRIORITIES.map((p) => ({ value: p, label: PRIORITY_LABEL[p] })),
-            ]}
+            // Not mentioned in the sentence: show Medium, which is what the
+            // task gets anyway. Picking it then sends medium, the same result.
+            value={priority ?? "medium"}
+            onChange={(v) => edit("priority", v as DraftEdits["priority"], draft.priority)}
+            options={PRIORITIES.map((p) => ({ value: p, label: PRIORITY_LABEL[p] }))}
           />
         </label>
 
@@ -234,19 +231,16 @@ export function DraftCard({ parsed, projects, onCreated, onReparse, onDiscard }:
           <Select
             aria-label="Status"
             fullWidth
-            value={status ?? ""}
-            onChange={(v) => edit("status", (v || undefined) as DraftEdits["status"], draft.status)}
-            options={[
-              ...(draft.status === null ? [{ value: "", label: "Not said (to do)" }] : []),
-              ...STATUSES.map((st) => ({
-                value: st.value,
-                label: st.label,
-                icon: <StatusIcon status={st.value} className={`h-3.5 w-3.5 ${statusStyle[st.value].icon}`} />,
-              })),
-            ]}
-            // Tinted like everywhere else once a status is chosen; "Not
-            // said" stays plain.
-            look={status ? `rounded-lg border ${statusStyle[status].bg} ${statusStyle[status].text} ${statusStyle[status].fieldBorder}` : undefined}
+            // Not mentioned: show To do, the status a new task gets anyway.
+            value={status ?? "todo"}
+            onChange={(v) => edit("status", v as DraftEdits["status"], draft.status)}
+            options={STATUSES.map((st) => ({
+              value: st.value,
+              label: st.label,
+              icon: <StatusIcon status={st.value} className={`h-3.5 w-3.5 ${statusStyle[st.value].icon}`} />,
+            }))}
+            // Tinted in the status colours, like everywhere else.
+            look={`rounded-lg border ${statusStyle[status ?? "todo"].bg} ${statusStyle[status ?? "todo"].text} ${statusStyle[status ?? "todo"].fieldBorder}`}
           />
         </label>
 

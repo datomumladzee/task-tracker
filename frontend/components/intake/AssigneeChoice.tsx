@@ -42,7 +42,7 @@ export function AssigneeChoice({ resolution, members, projectChosen, answer, onP
           {projectChosen
             ? "Loading members..."
             : resolution.ref
-              ? `"${resolution.ref}", checked once a project is chosen.`
+              ? "Choose a project first"
               : "Unassigned"}
         </p>
       </div>
@@ -58,8 +58,9 @@ export function AssigneeChoice({ resolution, members, projectChosen, answer, onP
           fullWidth
           value={value}
           onChange={(v) => onPick(v === "none" ? null : Number(v))}
-          // While nothing is picked: what the sentence said, or "Choose...".
-          placeholder={resolution.ref ? `"${resolution.ref}", checked on confirm` : "Choose..."}
+          // While nothing is picked. The question under the field says what
+          // went wrong with the name from the sentence, so this stays plain.
+          placeholder="Choose a person"
           options={[
             { value: "none", label: "Unassigned" },
             ...members.map((m) => ({ value: String(m.user.id), label: `${m.user.full_name} (${m.user.email})` })),
