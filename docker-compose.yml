@@ -29,7 +29,10 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    # Migrations first, every start. "upgrade head" does nothing when the
+    # database is already current, and a failed migration stops the backend
+    # instead of letting it run against the wrong tables.
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
 
   frontend:
     build:
