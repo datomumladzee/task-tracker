@@ -11,6 +11,8 @@ the app saves it.
 
 Built with FastAPI, PostgreSQL and Next.js.
 
+![A project board with four columns: To do, In progress, In review and Done](docs/screenshots/board.png)
+
 ## What it does
 
 - **Projects and boards.** Each project has a board with four columns: To do,
@@ -30,6 +32,10 @@ Built with FastAPI, PostgreSQL and Next.js.
   you confirm.
 - **Settings.** Your account, name change, 2FA and sign out.
 
+![The Projects page: three projects with role badges, progress bars and open, overdue and assigned task counts](docs/screenshots/projects.png)
+
+![The Calendar: your tasks from every project on their due dates in December](docs/screenshots/calendar.png)
+
 ## How the AI task box works
 
 The model only proposes. It never touches the database and never produces an
@@ -47,10 +53,12 @@ id.
    same service function as the normal task endpoint. So the AI path follows
    exactly the same rules.
 
+![An AI draft from "fix the checkout bug by friday, high priority, give it to Sandro": title, due date, priority and project are filled in, and the app asks who Sandro is because nobody by that name is in the project](docs/screenshots/ai-draft.png)
+
 **Evals.** `backend/tests/evals/cases.yaml` holds 25 sentences with the
 answers I believe are right, run against the real model. The latest run
-(13 October 2026, `gemini-3.5-flash-lite`) passed 25 of 25, with a median latency of 890 ms and
-about 283 input and 68 output tokens per request. Results are saved in
+(2 December 2026, `gemini-3.5-flash-lite`) passed 25 of 25, with a median
+latency of 685 ms and about 283 input and 66 output tokens per request. Results are saved in
 `backend/tests/evals/results/`.
 
 Example sentences (from the eval cases):
@@ -63,6 +71,7 @@ fix the crash in the mobile app tomorrow, give it to giorgi
 low priority: tidy up the readme in auth api
 
 dark mode for the mobile app, already in progress
+
 remind Anna to review the billing PR tomorrow
 ```
 
