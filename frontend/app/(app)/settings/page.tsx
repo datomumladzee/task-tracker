@@ -1,14 +1,21 @@
 "use client";
 
 // Settings: who you are, then sign-in security. Everything shown comes from
-// the user /users/me already returned; nothing here is editable except 2FA,
-// because the backend has no endpoint for changing name or email.
+// the user /users/me already returned. Editable: your full name
+// (PATCH /users/me) and 2FA. Email is not, since it is the login and
+// changing it safely needs a confirmation step the app does not have.
 
+import { useState } from "react";
 import { TwoFactorSetup } from "@/components/TwoFactorSetup";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { card } from "@/components/ui/card";
+import { ErrorText } from "@/components/ui/ErrorText";
+import { Input } from "@/components/ui/Input";
 import { useAuth } from "@/lib/auth";
+import { updateMe } from "@/lib/endpoints";
+import { errorMessage } from "@/lib/errors";
+import { LIMITS } from "@/lib/limits";
 import type { User } from "@/lib/types";
 
 const panel = `${card} p-5 sm:p-6`;
@@ -25,7 +32,7 @@ export default function SettingsPage() {
         <p className="text-sm text-muted">Your account and sign-in security.</p>
       </div>
 
-      <Account user={user} onSignOut={signOut} />
+      <Account user={user} onSignOut={signOut} onRenamed={updateUser} />
 
       <section aria-labelledby="two-factor-title" className={`${panel} space-y-5`}>
         <div className="flex items-start gap-3">
@@ -51,7 +58,48 @@ export default function SettingsPage() {
 // The avatar matches the one in the user menu: lime means "you". Sign out
 // does exactly what the user menu's Sign out does. It is the outlined
 // button, not red: signing out loses nothing.
-function Account({ user, onSignOut }: { user: User; onSignOut: () => void }) {
+//
+// "Edit name" swaps the name for a field with Save and Cancel. Saving hands
+// the returned user to the auth context, so the card and the user menu show
+// the new name at once. Escape or Cancel puts it back untouched.
+const EDIT_NAME_BUTTON_ID = "edit-name-button";
+
+function Account({ user, onSignOut, onRenamed }: { user: User; onSignOut: () => void; onRenamed: (user: User) => void }) {
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(user.full_name);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const trimmed = name.trim();
+  const canSave = !busy && trimmed !== "" && trimmed !== user.full_name;
+
+  function open() {
+    setName(user.full_name);
+    setError(null);
+    setEditing(true);
+  }
+
+  function close() {
+    setEditing(false);
+    setError(null);
+    // Back to the button that opened the field, for keyboard users.
+    requestAnimationFrame(() => document.getElementById(EDIT_NAME_BUTTON_ID)?.focus());
+  }
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (!canSave) return;
+    setBusy(true);
+    setError(null);
+    try {
+      onRenamed(await updateMe({ full_name: trimmed }));
+      close();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const since = new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric" }).format(new Date(user.created_at));
   return (
     <section aria-labelledby="account-title" className={panel}>
@@ -61,7 +109,38 @@ function Account({ user, onSignOut }: { user: User; onSignOut: () => void }) {
         <div className="flex min-w-0 flex-1 items-center gap-4">
           <Avatar user={user} size="xl" className="bg-lime font-brand text-navy" />
           <div className="min-w-0">
-            <p className="truncate font-brand text-lg font-semibold text-ink" title={user.full_name}>{user.full_name}</p>
+            {editing ? (
+              <form
+                onSubmit={save}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape" && !busy) close();
+                }}
+                className="space-y-2 pb-1"
+              >
+                <Input label="Full name" value={name} onChange={(e) => setName(e.target.value)} maxLength={LIMITS.fullName} autoComplete="name" autoFocus required />
+                <ErrorText message={error} />
+                <div className="flex gap-2">
+                  <Button type="submit" size="md" disabled={!canSave}>
+                    {busy ? "Saving..." : "Save"}
+                  </Button>
+                  <Button type="button" variant="quiet" onClick={close} disabled={busy}>
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            ) : (
+              <div className="flex min-w-0 items-baseline gap-2">
+                <p className="truncate font-brand text-lg font-semibold text-ink" title={user.full_name}>{user.full_name}</p>
+                <button
+                  id={EDIT_NAME_BUTTON_ID}
+                  type="button"
+                  onClick={open}
+                  className="shrink-0 rounded text-sm font-medium text-muted underline-offset-2 hover:text-navy hover:underline"
+                >
+                  Edit name
+                </button>
+              </div>
+            )}
             <p className="truncate text-sm text-ink" title={user.email}>{user.email}</p>
             <p className="mt-0.5 text-xs text-muted">
               Member since <time dateTime={user.created_at}>{since}</time>

@@ -117,3 +117,97 @@ async def test_token_stops_working_when_the_user_is_disabled(
 
     assert response.status_code == 401
     assert response.json()["detail"] == "Inactive user"
+
+
+# ---------------------------------------------------------------------------
+# PATCH /users/me: change your own full name
+# ---------------------------------------------------------------------------
+
+
+async def _rename(client, headers, full_name):
+    return await client.patch("/users/me", json={"full_name": full_name}, headers=headers)
+
+
+async def test_rename_changes_the_name_and_returns_the_user(client: AsyncClient, auth_headers):
+    headers = await auth_headers("rename@example.com")
+
+    response = await _rename(client, headers, "Nino Beridze")
+    me = await client.get("/users/me", headers=headers)
+
+    assert response.status_code == 200
+    assert response.json()["full_name"] == "Nino Beridze"
+    assert response.json()["email"] == "rename@example.com"
+    assert "hashed_password" not in response.json()
+    assert me.json()["full_name"] == "Nino Beridze"
+
+
+async def test_rename_trims_spaces_at_the_ends(client: AsyncClient, auth_headers):
+    headers = await auth_headers("trim@example.com")
+
+    response = await _rename(client, headers, "   Nino Beridze  ")
+
+    assert response.json()["full_name"] == "Nino Beridze"
+
+
+async def test_rename_refuses_blank_names(client: AsyncClient, auth_headers):
+    headers = await auth_headers("blank@example.com")
+
+    empty = await _rename(client, headers, "")
+    spaces = await _rename(client, headers, "    ")
+    me = await client.get("/users/me", headers=headers)
+
+    assert [empty.status_code, spaces.status_code] == [422, 422]
+    assert me.json()["full_name"] == "Test User"
+
+
+async def test_rename_allows_exactly_255_and_refuses_256(client: AsyncClient, auth_headers):
+    headers = await auth_headers("long@example.com")
+
+    ok = await _rename(client, headers, "x" * 255)
+    too_long = await _rename(client, headers, "x" * 256)
+
+    assert ok.status_code == 200
+    assert too_long.status_code == 422
+
+
+async def test_rename_requires_login(client: AsyncClient):
+    response = await client.patch("/users/me", json={"full_name": "Nobody"})
+
+    assert response.status_code == 401
+
+
+async def test_rename_changes_only_your_own_account(client: AsyncClient, auth_headers):
+    mine = await auth_headers("mine@example.com")
+    theirs = await auth_headers("theirs@example.com")
+
+    await _rename(client, mine, "Changed Name")
+
+    assert (await client.get("/users/me", headers=theirs)).json()["full_name"] == "Test User"
+
+
+async def test_rename_cannot_change_email_or_role(client: AsyncClient, auth_headers):
+    """Extra fields are ignored: only full_name is ever written."""
+    headers = await auth_headers("fields@example.com")
+
+    response = await client.patch(
+        "/users/me",
+        json={"full_name": "Still Me", "email": "other@example.com", "role": "admin", "is_active": False},
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert response.json()["email"] == "fields@example.com"
+    assert response.json()["role"] == "member"
+    assert response.json()["is_active"] is True
+
+
+async def test_teammates_see_the_new_name(client: AsyncClient, auth_headers):
+    admin = await auth_headers("lead@example.com")
+    member = await auth_headers("teammate@example.com")
+    pid = (await client.post("/projects", json={"name": "Team"}, headers=admin)).json()["id"]
+    await client.post(f"/projects/{pid}/members", json={"email": "teammate@example.com"}, headers=admin)
+
+    await _rename(client, member, "Renamed Teammate")
+    members = (await client.get(f"/projects/{pid}/members", headers=admin)).json()
+
+    assert "Renamed Teammate" in [m["user"]["full_name"] for m in members]

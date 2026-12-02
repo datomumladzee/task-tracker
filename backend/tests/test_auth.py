@@ -1,3 +1,4 @@
+import pytest
 from httpx import AsyncClient
 
 
@@ -158,3 +159,55 @@ async def test_login_email_over_320_is_rejected(client):
     response = await client.post("/auth/login", json={"email": email, "password": "hunter2!!"})
 
     assert response.status_code == 422
+
+
+# ---------------------------------------------------------------------------
+# full name: one rule for sign-up and rename (schemas.FullName)
+# ---------------------------------------------------------------------------
+
+# (sent, stored or None when refused). Run through both routes below, so a
+# change to one rule without the other fails here.
+NAME_CASES = [
+    ("Nino Beridze", "Nino Beridze"),
+    ("   Nino Beridze  ", "Nino Beridze"),
+    ("", None),
+    ("     ", None),
+    ("x" * 255, "x" * 255),
+    ("  " + "x" * 255 + "  ", "x" * 255),
+    ("x" * 256, None),
+]
+
+
+@pytest.mark.parametrize(("sent", "stored"), NAME_CASES)
+async def test_register_name_rule(client: AsyncClient, sent, stored):
+    response = await client.post(
+        "/auth/register", json={"email": "name@example.com", "password": "hunter2!!", "full_name": sent}
+    )
+
+    if stored is None:
+        assert response.status_code == 422
+    else:
+        assert response.status_code == 201
+        assert response.json()["full_name"] == stored
+
+
+@pytest.mark.parametrize(("sent", "stored"), NAME_CASES)
+async def test_rename_follows_the_same_name_rule(client: AsyncClient, auth_headers, sent, stored):
+    headers = await auth_headers("rename-rule@example.com")
+
+    response = await client.patch("/users/me", json={"full_name": sent}, headers=headers)
+
+    if stored is None:
+        assert response.status_code == 422
+    else:
+        assert response.status_code == 200
+        assert response.json()["full_name"] == stored
+
+
+def test_sign_up_and_rename_share_one_name_type():
+    """Not two copies of the same constraints: the very same type."""
+    from app.users.schemas import FullName, UserCreate, UserUpdate
+
+    assert UserCreate.model_fields["full_name"].metadata == UserUpdate.model_fields["full_name"].metadata
+    assert UserCreate.__annotations__["full_name"] is FullName
+    assert UserUpdate.__annotations__["full_name"] is FullName

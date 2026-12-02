@@ -114,6 +114,14 @@ class TotpNotStarted(Exception):
     """No secret on the row, so there is nothing to verify against."""
 
 
+async def update_full_name(db: AsyncSession, user: User, full_name: str) -> User:
+    """Change the user's display name. The schema has already stripped and
+    length-checked it."""
+    user.full_name = full_name
+    await db.commit()
+    return user
+
+
 async def start_totp_setup(db: AsyncSession, user: User) -> str:
     """Generate and store a new secret. Does not enable 2FA.
 

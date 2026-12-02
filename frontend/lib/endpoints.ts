@@ -46,6 +46,9 @@ export const totpDisable = (body: { password: string; code: string }) =>
 
 export const me = () => request<User>("GET", "/users/me");
 
+// Your own full name only. The server trims it and refuses a blank one.
+export const updateMe = (body: { full_name: string }) => request<User>("PATCH", "/users/me", { body });
+
 // --- projects ---------------------------------------------------------------
 
 export const listProjects = () => request<Project[]>("GET", "/projects");

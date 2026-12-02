@@ -1,6 +1,7 @@
 from datetime import datetime
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 
 from app.users.models import UserRole
 
@@ -8,6 +9,13 @@ from app.users.models import UserRole
 # describe JSON. They are deliberately different classes: the model carries
 # hashed_password, and none of these do, which is what stops a hash from ever
 # reaching a response.
+
+
+# A person's display name, the one rule for sign-up and rename alike, so the
+# two cannot drift apart. Spaces at the ends are stripped first, so "   " is
+# blank and refused, and they never count toward the limit. 255 matches the
+# users.full_name column.
+FullName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
 
 
 class UserCreate(BaseModel):
@@ -26,7 +34,18 @@ class UserCreate(BaseModel):
     # and make the server burn CPU hashing it.
     password: str = Field(min_length=8, max_length=128)
 
-    full_name: str = Field(min_length=1, max_length=255)
+    full_name: FullName
+
+
+class UserUpdate(BaseModel):
+    """What PATCH /users/me accepts: only your own display name, under the
+    same FullName rule as sign-up.
+
+    Email is not changeable here: it is the login, and changing it safely
+    needs a confirmation step this app does not have.
+    """
+
+    full_name: FullName
 
 
 class UserRead(BaseModel):
