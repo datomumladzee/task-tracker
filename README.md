@@ -34,8 +34,6 @@ Built with FastAPI, PostgreSQL and Next.js.
 
 ![The Projects page: three projects with role badges, progress bars and open, overdue and assigned task counts](docs/screenshots/projects.png)
 
-![The Calendar: your tasks from every project on their due dates in December](docs/screenshots/calendar.png)
-
 ## How the AI task box works
 
 The model only proposes. It never touches the database and never produces an
